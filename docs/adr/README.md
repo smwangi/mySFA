@@ -16,3 +16,4 @@ decision, add a new ADR that supersedes the old one and update the old one's sta
 | [0008](0008-incremental-schema-replacement.md) | Replace the schema incrementally, squash at the end | Accepted |
 | [0009](0009-reference-data.md) | Reference data: one table per list, shared shape, stable codes | Accepted |
 | [0010](0010-identity-and-access.md) | Identity and access: staff directory, groups and navigation in mySFA | Accepted |
+| [0011](0011-customers-and-data-scoping.md) | Customers: accounts, contacts and data scoping | Accepted |

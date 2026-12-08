@@ -20,6 +20,7 @@ import com.jayway.jsonpath.JsonPath;
 import com.samwan.mysfa.TestcontainersConfiguration;
 import com.samwan.mysfa.shared.api.JsonMergePatch;
 import com.samwan.mysfa.shared.security.ApiAuthoritiesConverter;
+import com.samwan.mysfa.shared.security.Permission;
 import com.samwan.mysfa.shared.security.Roles;
 import com.samwan.mysfa.shared.security.TestJwts;
 import java.util.List;
@@ -171,7 +172,7 @@ class IdentityApiTests {
         Person rep = newPerson(Roles.SALES_REP);
         mvc.perform(get("/api/v1/users").with(rep.jwt())).andExpect(status().isForbidden());
         mvc.perform(get("/api/v1/permissions").with(rep.jwt())).andExpect(status().isForbidden());
-        mvc.perform(get("/api/v1/permissions").with(admin())).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(3)));
+        mvc.perform(get("/api/v1/permissions").with(admin())).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(Permission.values().length)));
     }
 
     // ----- navigation

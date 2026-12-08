@@ -5,6 +5,8 @@ import com.samwan.mysfa.identity.domain.UserGroup;
 import com.samwan.mysfa.identity.domain.UserGroupRepository;
 import com.samwan.mysfa.identity.domain.UserRepository;
 import com.samwan.mysfa.reference.ReferenceList;
+import com.samwan.mysfa.reference.ReferenceLookup;
+import com.samwan.mysfa.shared.persistence.Pages;
 import com.samwan.mysfa.shared.domain.AlreadyExistsException;
 import com.samwan.mysfa.shared.domain.BusinessRuleViolation;
 import com.samwan.mysfa.shared.domain.NotFoundException;
@@ -34,10 +36,10 @@ public class UserGroupService {
 
     private final UserGroupRepository groups;
     private final UserRepository users;
-    private final ReferenceChecks references;
+    private final ReferenceLookup references;
     private final AccessCache accessCache;
 
-    UserGroupService(UserGroupRepository groups, UserRepository users, ReferenceChecks references, AccessCache accessCache) {
+    UserGroupService(UserGroupRepository groups, UserRepository users, ReferenceLookup references, AccessCache accessCache) {
         this.groups = groups;
         this.users = users;
         this.references = references;
