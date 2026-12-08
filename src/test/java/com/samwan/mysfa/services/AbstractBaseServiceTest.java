@@ -3,8 +3,8 @@ package com.samwan.mysfa.services;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.samwan.mysfa.TestcontainersConfiguration;
-import com.samwan.mysfa.model.Usergroups;
-import com.samwan.mysfa.services.impl.RoleServiceImpl;
+import com.samwan.mysfa.model.Opportunities;
+import com.samwan.mysfa.services.impl.OpportunityServiceImpl;
 import java.math.BigInteger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,8 +16,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * Exercises the legacy generic service layer through one of the resources that still use it
- * (roles, with an Oracle-style 0/1 {@code isactive} column). Deleted with that layer once the
- * identity and pipeline contexts replace the remaining legacy resources.
+ * (opportunities, with an Oracle-style 0/1 {@code isactive} column). Deleted with that layer once
+ * the pipeline context replaces it (Phase 8).
  *
  * <p>Runs on real PostgreSQL (Testcontainers). The schema comes from the Flyway migrations and
  * Hibernate validates the entities against it, so entity/migration drift fails this test.
@@ -26,11 +26,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
         "spring.test.database.replace=none",
         "spring.jpa.hibernate.ddl-auto=validate"
 })
-@Import({TestcontainersConfiguration.class, RoleServiceImpl.class})
+@Import({TestcontainersConfiguration.class, OpportunityServiceImpl.class})
 class AbstractBaseServiceTest {
 
     @Autowired
-    RoleService roleService;
+    OpportunityService opportunityService;
 
     @Autowired
     TestEntityManager entityManager;
@@ -38,87 +38,87 @@ class AbstractBaseServiceTest {
     @Autowired
     JdbcTemplate jdbc;
 
-    Long salesId;
-    Long managersId;
-    Long retiredId;
+    Long wonId;
+    Long openId;
+    Long closedId;
 
     @BeforeEach
     void seed() {
-        salesId = roleService.create(role("Sales", BigInteger.ONE)).getGroupId();
-        managersId = roleService.create(role("Managers", BigInteger.ONE)).getGroupId();
-        retiredId = roleService.create(role("Retired", BigInteger.ZERO)).getGroupId();
+        wonId = opportunityService.create(deal("Big deal", BigInteger.ONE)).getOpportunityId();
+        openId = opportunityService.create(deal("Pilot", BigInteger.ONE)).getOpportunityId();
+        closedId = opportunityService.create(deal("Old deal", BigInteger.ZERO)).getOpportunityId();
     }
 
     @Test
     void createAssignsIdFromSequenceAndIgnoresClientId() {
-        Usergroups role = role("Field", BigInteger.ONE);
-        role.setGroupId(999_999L);
+        Opportunities deal = deal("Renewal", BigInteger.ONE);
+        deal.setOpportunityId(999_999L);
 
-        Usergroups created = roleService.create(role);
+        Opportunities created = opportunityService.create(deal);
 
-        assertThat(created.getGroupId()).isNotNull().isNotEqualTo(999_999L);
-        assertThat(roleService.fetchOne(999_999L)).isNull();
-        assertThat(roleService.fetchOne(created.getGroupId()).getGName()).isEqualTo("Field");
+        assertThat(created.getOpportunityId()).isNotNull().isNotEqualTo(999_999L);
+        assertThat(opportunityService.fetchOne(999_999L)).isNull();
+        assertThat(opportunityService.fetchOne(created.getOpportunityId()).getOName()).isEqualTo("Renewal");
     }
 
     @Test
     void fetchOneReturnsNullWhenMissing() {
-        assertThat(roleService.fetchOne(-1L)).isNull();
+        assertThat(opportunityService.fetchOne(-1L)).isNull();
     }
 
     @Test
     void fetchAllFiltersNumericIsActive() {
-        assertThat(roleService.fetchAll(true)).extracting(Usergroups::getGroupId).containsExactlyInAnyOrder(salesId, managersId);
-        assertThat(roleService.fetchAll(false)).extracting(Usergroups::getGroupId).containsExactly(retiredId);
-        assertThat(roleService.fetchAll(null)).hasSize(3);
+        assertThat(opportunityService.fetchAll(true)).extracting(Opportunities::getOpportunityId).containsExactlyInAnyOrder(wonId, openId);
+        assertThat(opportunityService.fetchAll(false)).extracting(Opportunities::getOpportunityId).containsExactly(closedId);
+        assertThat(opportunityService.fetchAll(null)).hasSize(3);
     }
 
     @Test
     void replaceOverwritesExistingRow() {
-        assertThat(roleService.replace(salesId, role("Sales team", BigInteger.ZERO))).isPresent();
+        assertThat(opportunityService.replace(wonId, deal("Bigger deal", BigInteger.ZERO))).isPresent();
 
-        Usergroups stored = roleService.fetchOne(salesId);
-        assertThat(stored.getGName()).isEqualTo("Sales team");
+        Opportunities stored = opportunityService.fetchOne(wonId);
+        assertThat(stored.getOName()).isEqualTo("Bigger deal");
         assertThat(stored.getIsactive()).isEqualTo(BigInteger.ZERO);
-        assertThat(roleService.fetchAll(null)).hasSize(3);
+        assertThat(opportunityService.fetchAll(null)).hasSize(3);
     }
 
     @Test
     void replaceReturnsEmptyWhenIdDoesNotExist() {
-        assertThat(roleService.replace(-1L, role("Ghost", BigInteger.ONE))).isEmpty();
-        assertThat(roleService.fetchAll(null)).hasSize(3);
+        assertThat(opportunityService.replace(-1L, deal("Ghost", BigInteger.ONE))).isEmpty();
+        assertThat(opportunityService.fetchAll(null)).hasSize(3);
     }
 
     @Test
     void deleteHidesRowFromEveryRead() {
-        assertThat(roleService.delete(salesId)).isTrue();
+        assertThat(opportunityService.delete(wonId)).isTrue();
 
-        assertThat(roleService.fetchOne(salesId)).isNull();
-        assertThat(roleService.fetchAll(null)).extracting(Usergroups::getGroupId).containsExactlyInAnyOrder(managersId, retiredId);
-        assertThat(roleService.fetchAll(true)).extracting(Usergroups::getGroupId).containsExactly(managersId);
-        assertThat(roleService.replace(salesId, role("Back again", BigInteger.ONE))).isEmpty();
-        assertThat(roleService.delete(salesId)).as("deleting twice").isFalse();
+        assertThat(opportunityService.fetchOne(wonId)).isNull();
+        assertThat(opportunityService.fetchAll(null)).extracting(Opportunities::getOpportunityId).containsExactlyInAnyOrder(openId, closedId);
+        assertThat(opportunityService.fetchAll(true)).extracting(Opportunities::getOpportunityId).containsExactly(openId);
+        assertThat(opportunityService.replace(wonId, deal("Back again", BigInteger.ONE))).isEmpty();
+        assertThat(opportunityService.delete(wonId)).as("deleting twice").isFalse();
     }
 
     @Test
     void deleteKeepsRowWithDeletedAtTimestamp() {
-        roleService.delete(salesId);
+        opportunityService.delete(wonId);
         entityManager.flush();
 
         Integer rows = jdbc.queryForObject(
-                "select count(*) from usergroups where group_id = ? and deleted_at is not null", Integer.class, salesId);
+                "select count(*) from opportunities where opportunity_id = ? and deleted_at is not null", Integer.class, wonId);
         assertThat(rows).isEqualTo(1);
     }
 
     @Test
     void deleteReturnsFalseWhenIdDoesNotExist() {
-        assertThat(roleService.delete(-1L)).isFalse();
+        assertThat(opportunityService.delete(-1L)).isFalse();
     }
 
-    private static Usergroups role(String name, BigInteger active) {
-        Usergroups role = new Usergroups();
-        role.setGName(name);
-        role.setIsactive(active);
-        return role;
+    private static Opportunities deal(String name, BigInteger active) {
+        Opportunities deal = new Opportunities();
+        deal.setOName(name);
+        deal.setIsactive(active);
+        return deal;
     }
 }

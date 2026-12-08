@@ -6,6 +6,7 @@ import static org.springframework.security.config.Customizer.withDefaults;
 import java.time.Duration;
 import java.util.List;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,6 +14,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -41,14 +43,15 @@ public class SecurityConfig {
 
     /**
      * Legacy resources not yet replaced by a bounded context: readable by every role, writable
-     * only by ADMIN. Removed as the identity (Phase 5) and pipeline (Phase 8) contexts land.
+     * only by ADMIN. Replaced by the pipeline context (Phase 8).
      */
-    static final String[] LEGACY_RESOURCES = {
-            "/opportunities/**", "/roles/**", "/system-menus/**", "/system-modules/**"};
+    static final String[] LEGACY_RESOURCES = {"/opportunities/**"};
 
     @Bean
     SecurityFilterChain apiSecurity(HttpSecurity http, JsonMapper json,
-            ObjectProvider<RequestAuthorizationRules> moduleRules) throws Exception {
+            ObjectProvider<RequestAuthorizationRules> moduleRules, ApiAuthoritiesConverter authorities) throws Exception {
+        JwtAuthenticationConverter jwtConverter = new JwtAuthenticationConverter();
+        jwtConverter.setJwtGrantedAuthoritiesConverter(authorities);
         var problems = new ProblemDetailsSecurityHandlers(json);
         http
                 .csrf(AbstractHttpConfigurer::disable)
@@ -69,13 +72,22 @@ public class SecurityConfig {
                     auth.anyRequest().denyAll();
                 })
                 .oauth2ResourceServer(rs -> rs
-                        .jwt(withDefaults())
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter))
                         .authenticationEntryPoint(problems)
                         .accessDeniedHandler(problems))
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(problems)
                         .accessDeniedHandler(problems));
         return http.build();
+    }
+
+    /** Roles from the token (claim and prefix as configured for Spring Boot) plus module contributions. */
+    @Bean
+    ApiAuthoritiesConverter apiAuthoritiesConverter(
+            @Value("${spring.security.oauth2.resourceserver.jwt.authorities-claim-name:roles}") String rolesClaim,
+            @Value("${spring.security.oauth2.resourceserver.jwt.authority-prefix:ROLE_}") String rolePrefix,
+            ObjectProvider<AuthorityContributor> contributors) {
+        return new ApiAuthoritiesConverter(rolesClaim, rolePrefix, contributors.orderedStream().toList());
     }
 
     @Bean

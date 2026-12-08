@@ -8,6 +8,7 @@ import java.net.URI;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
 import org.springframework.security.oauth2.server.resource.web.access.BearerTokenAccessDeniedHandler;
@@ -33,14 +34,17 @@ final class ProblemDetailsSecurityHandlers implements AuthenticationEntryPoint, 
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException e)
             throws IOException {
         entryPoint.commence(request, response, e);
-        write(request, response, ProblemType.UNAUTHENTICATED, "A valid bearer access token is required.");
+        String detail = e instanceof DisabledException
+                ? "Your mySFA account is disabled. Ask an administrator to reactivate it."
+                : "A valid bearer access token is required.";
+        write(request, response, ProblemType.UNAUTHENTICATED, detail);
     }
 
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response, AccessDeniedException e)
             throws IOException {
         accessDenied.handle(request, response, e);
-        write(request, response, ProblemType.FORBIDDEN, "Your role does not allow this operation.");
+        write(request, response, ProblemType.FORBIDDEN, "You are not allowed to perform this operation.");
     }
 
     private void write(HttpServletRequest request, HttpServletResponse response, ProblemType type, String detail)

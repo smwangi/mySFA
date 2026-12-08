@@ -20,6 +20,9 @@ spring:
       # the entities match it and fails fast at startup if they don't.
       ddl-auto: validate
     show-sql: false
+    properties:
+      # Load collections and associations of up to 100 rows in one query (avoids N+1 on lists).
+      hibernate.default_batch_fetch_size: 100
 
   security:
     oauth2:

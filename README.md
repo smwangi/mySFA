@@ -64,10 +64,15 @@ Every endpoint needs a JWT access token from the OpenID Connect provider, except
 
 | User | Role | May |
 |---|---|---|
-| `admin@mysfa.local` | `ADMIN` | everything, including changing reference data and operations endpoints |
-| `manager@mysfa.local` | `SALES_MANAGER` | read reference data, use the AI assistant |
-| `rep@mysfa.local` | `SALES_REP` | read reference data, use the AI assistant |
-| client `mysfa-integration` | `INTEGRATION` | read reference data (client credentials; no AI assistant) |
+| `admin@mysfa.local` | `ADMIN` | everything: users, groups, navigation, reference data, operations endpoints |
+| `manager@mysfa.local` | `SALES_MANAGER` | their profile and navigation, read reference data, use the AI assistant |
+| `rep@mysfa.local` | `SALES_REP` | their profile and navigation, read reference data, use the AI assistant |
+| client `mysfa-integration` | `INTEGRATION` | read reference data (client credentials; no profile, no AI assistant) |
+
+Keycloak only authenticates. Within mySFA, **user groups** grant extra permissions
+(`REFERENCE_DATA_MANAGE`, `USERS_MANAGE`, `NAVIGATION_MANAGE`) on top of the token's roles, and
+an admin can **deactivate** a user, which blocks them even though Keycloak still lets them sign
+in. See [ADR 0010](docs/adr/0010-identity-and-access.md).
 
 Get a token and call the API:
 
@@ -76,15 +81,15 @@ set -a; . ./.env; set +a
 TOKEN=$(curl -s http://localhost:8180/realms/mysfa/protocol/openid-connect/token \
   -d grant_type=password -d client_id=mysfa-dev-cli \
   -d username=rep@mysfa.local --data-urlencode "password=$KEYCLOAK_DEV_USER_PASSWORD" | jq -r .access_token)
-curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/v1/industries
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/v1/me
 ```
 
 `mysfa-dev-cli` (password grant) exists only for local development. Real clients use the
 authorization code flow with PKCE (`mysfa-web`, `mysfa-mobile`) or client credentials
 (integrations). With `API_DOCS_ENABLED=true`, Swagger UI's **Authorize** button accepts a token.
 
-Errors are `application/problem+json`: 401 without a valid token, 403 when the role is not
-allowed, 429 when the AI assistant's per-user rate limit is hit (with `Retry-After`).
+Errors are `application/problem+json`: 401 without a valid token (or for a deactivated user),
+403 when neither the role nor a group permission allows it, 429 when the AI assistant's per-user rate limit is hit (with `Retry-After`).
 The design is recorded in [ADR 0003](docs/adr/0003-authentication-external-identity-provider.md).
 
 ## Database migrations
@@ -134,11 +139,28 @@ curl -X PATCH http://localhost:8080/api/v1/industries/$ID \
 Errors use `application/problem+json` with a stable `code`; see the
 [error catalog](docs/api/problems.md).
 
+### Identity and access
+
+| Path | Who | What |
+|---|---|---|
+| `GET /api/v1/me` | staff | Your profile, roles, permissions and groups. The first call links your pre-registered profile (matched by verified email) or creates one |
+| `PATCH /api/v1/me` | staff | Change your phone, photo URL or activity alerts |
+| `GET /api/v1/me/navigation` | staff | The navigation modules and menus you see, in order |
+| `/api/v1/users` | ADMIN or `USERS_MANAGE` | Staff directory: pre-register, edit, deactivate (`active: false`). Only never-used registrations can be deleted |
+| `/api/v1/user-groups` | ADMIN or `USERS_MANAGE` | Groups, their country and the permissions they grant |
+| `GET /api/v1/permissions` | ADMIN or `USERS_MANAGE` | The permission catalog |
+| `/api/v1/navigation/modules`, `/api/v1/navigation/menus` | ADMIN or `NAVIGATION_MANAGE` | Navigation: name, icon, client path, order, country, and the groups that see each entry |
+
+The collections follow the same conventions as reference data: cursor pagination, `ETag` and
+`If-Match`, JSON Merge Patch, `Idempotency-Key`. Without `ADMIN`, you can only grant
+permissions you hold yourself. Default groups (`ADMINISTRATORS`, `SALES_MANAGERS`, `SALES_REPS`)
+and a default navigation tree are seeded; add people to groups after they first sign in, or
+when you pre-register them.
+
 ### Legacy endpoints
 
-`/opportunities`, `/roles`, `/system-menus` and `/system-modules` still use the old generic CRUD
-layer (`GET`/`POST`/`PUT`/`DELETE`, numeric ids). They are replaced by the identity and pipeline
-modules in later phases.
+`/opportunities` still uses the old generic CRUD layer (`GET`/`POST`/`PUT`/`DELETE`, numeric
+ids) until the pipeline module replaces it.
 
 ### Other
 
