@@ -1,0 +1,100 @@
+{
+  "realm": "mysfa",
+  "displayName": "mySFA (local development)",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 300,
+  "roles": {
+    "realm": [
+      { "name": "ADMIN", "description": "Configures the system: reference data, users, operations" },
+      { "name": "SALES_MANAGER", "description": "Leads a sales team" },
+      { "name": "SALES_REP", "description": "Field or inside sales representative" },
+      { "name": "INTEGRATION", "description": "Third-party system (client credentials)" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "mysfa-web",
+      "name": "mySFA web app",
+      "description": "Browser SPA: authorization code flow with PKCE",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:3000/*", "http://localhost:5173/*"],
+      "webOrigins": ["+"],
+      "attributes": { "pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "+" },
+      "protocolMappers": [
+        { "name": "mysfa-api audience", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
+          "config": { "included.custom.audience": "mysfa-api", "access.token.claim": "true", "id.token.claim": "false" } },
+        { "name": "roles claim", "protocol": "openid-connect", "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": { "claim.name": "roles", "multivalued": "true", "jsonType.label": "String",
+                      "access.token.claim": "true", "id.token.claim": "false", "userinfo.token.claim": "false" } }
+      ]
+    },
+    {
+      "clientId": "mysfa-mobile",
+      "name": "mySFA mobile app",
+      "description": "Native app: authorization code flow with PKCE",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["com.samwan.mysfa:/oauth2redirect"],
+      "attributes": { "pkce.code.challenge.method": "S256" },
+      "protocolMappers": [
+        { "name": "mysfa-api audience", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
+          "config": { "included.custom.audience": "mysfa-api", "access.token.claim": "true", "id.token.claim": "false" } },
+        { "name": "roles claim", "protocol": "openid-connect", "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": { "claim.name": "roles", "multivalued": "true", "jsonType.label": "String",
+                      "access.token.claim": "true", "id.token.claim": "false", "userinfo.token.claim": "false" } }
+      ]
+    },
+    {
+      "clientId": "mysfa-dev-cli",
+      "name": "mySFA developer CLI (local development only)",
+      "description": "Password grant so developers can fetch tokens with curl. Never enable in production.",
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "protocolMappers": [
+        { "name": "mysfa-api audience", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
+          "config": { "included.custom.audience": "mysfa-api", "access.token.claim": "true", "id.token.claim": "false" } },
+        { "name": "roles claim", "protocol": "openid-connect", "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": { "claim.name": "roles", "multivalued": "true", "jsonType.label": "String",
+                      "access.token.claim": "true", "id.token.claim": "false", "userinfo.token.claim": "false" } }
+      ]
+    },
+    {
+      "clientId": "mysfa-integration",
+      "name": "Example third-party integration",
+      "description": "Client credentials grant; service account has the INTEGRATION role",
+      "publicClient": false,
+      "secret": "${KC_INTEGRATION_CLIENT_SECRET}",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "protocolMappers": [
+        { "name": "mysfa-api audience", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
+          "config": { "included.custom.audience": "mysfa-api", "access.token.claim": "true", "id.token.claim": "false" } },
+        { "name": "roles claim", "protocol": "openid-connect", "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": { "claim.name": "roles", "multivalued": "true", "jsonType.label": "String",
+                      "access.token.claim": "true", "id.token.claim": "false", "userinfo.token.claim": "false" } }
+      ]
+    }
+  ],
+  "users": [
+    { "username": "admin@mysfa.local", "email": "admin@mysfa.local", "firstName": "Ada", "lastName": "Admin",
+      "enabled": true, "emailVerified": true, "realmRoles": ["ADMIN"],
+      "credentials": [{ "type": "password", "value": "${KC_DEV_USER_PASSWORD}", "temporary": false }] },
+    { "username": "manager@mysfa.local", "email": "manager@mysfa.local", "firstName": "Max", "lastName": "Manager",
+      "enabled": true, "emailVerified": true, "realmRoles": ["SALES_MANAGER"],
+      "credentials": [{ "type": "password", "value": "${KC_DEV_USER_PASSWORD}", "temporary": false }] },
+    { "username": "rep@mysfa.local", "email": "rep@mysfa.local", "firstName": "Remy", "lastName": "Rep",
+      "enabled": true, "emailVerified": true, "realmRoles": ["SALES_REP"],
+      "credentials": [{ "type": "password", "value": "${KC_DEV_USER_PASSWORD}", "temporary": false }] },
+    { "username": "service-account-mysfa-integration", "enabled": true,
+      "serviceAccountClientId": "mysfa-integration", "realmRoles": ["INTEGRATION"] }
+  ]
+}
