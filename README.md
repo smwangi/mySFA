@@ -13,8 +13,8 @@ Sales force automation backend: Spring Boot 4.2, Spring Data JPA (PostgreSQL), S
 ## Run locally
 
 ```bash
-cp .env.example .env            # first time only: then set DB_PASSWORD in .env
-docker compose up -d postgres   # PostgreSQL on :5432
+cp .env.example .env                     # first time only: then fill in the empty values
+docker compose up -d postgres keycloak   # PostgreSQL on :5432, Keycloak on :8180
 ./mvnw spring-boot:run
 ```
 
@@ -32,7 +32,7 @@ Secrets are never committed. Create your local `.env` from the template and set 
 
 ```bash
 cp .env.example .env
-# then edit .env and set DB_PASSWORD
+# then edit .env and set DB_PASSWORD and the three KEYCLOAK_* secrets
 ```
 
 `.env` is git-ignored. Both Docker Compose and the app read it; real environment variables
@@ -47,6 +47,45 @@ override it, which is how deployments should supply credentials.
 | `OLLAMA_BASE_URL`   | no       | `http://localhost:11434`                  |
 | `OLLAMA_MODEL`      | no       | `llama3.2`                                |
 | `OLLAMA_PULL_MODEL` | no       | `never` (`when_missing` to auto-download) |
+| `KEYCLOAK_ADMIN_PASSWORD` | yes (compose) | none: Keycloak admin console login  |
+| `KEYCLOAK_DEV_USER_PASSWORD` | yes (compose) | none: password of the dev users  |
+| `KEYCLOAK_INTEGRATION_CLIENT_SECRET` | yes (compose) | none: example integration client |
+| `OIDC_ISSUER_URI`   | no       | `http://localhost:8180/realms/mysfa`      |
+| `OIDC_AUDIENCE`     | no       | `mysfa-api`                               |
+| `CORS_ALLOWED_ORIGINS` | no    | `http://localhost:3000,http://localhost:5173` |
+| `API_DOCS_ENABLED`  | no       | `false` (set `true` for development)      |
+| `AI_RATE_LIMIT_PER_MINUTE` | no | `10` requests per user                   |
+
+## Security
+
+Every endpoint needs a JWT access token from the OpenID Connect provider, except `/` and
+`/actuator/health`. Locally that provider is Keycloak (`compose.yaml`), which imports
+`keycloak/realm/mysfa-realm.json` with these dev users, all sharing `KEYCLOAK_DEV_USER_PASSWORD`:
+
+| User | Role | May |
+|---|---|---|
+| `admin@mysfa.local` | `ADMIN` | everything, including changing reference data and operations endpoints |
+| `manager@mysfa.local` | `SALES_MANAGER` | read reference data, use the AI assistant |
+| `rep@mysfa.local` | `SALES_REP` | read reference data, use the AI assistant |
+| client `mysfa-integration` | `INTEGRATION` | read reference data (client credentials; no AI assistant) |
+
+Get a token and call the API:
+
+```bash
+set -a; . ./.env; set +a
+TOKEN=$(curl -s http://localhost:8180/realms/mysfa/protocol/openid-connect/token \
+  -d grant_type=password -d client_id=mysfa-dev-cli \
+  -d username=rep@mysfa.local --data-urlencode "password=$KEYCLOAK_DEV_USER_PASSWORD" | jq -r .access_token)
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/regions
+```
+
+`mysfa-dev-cli` (password grant) exists only for local development. Real clients use the
+authorization code flow with PKCE (`mysfa-web`, `mysfa-mobile`) or client credentials
+(integrations). With `API_DOCS_ENABLED=true`, Swagger UI's **Authorize** button accepts a token.
+
+Errors are `application/problem+json`: 401 without a valid token, 403 when the role is not
+allowed, 429 when the AI assistant's per-user rate limit is hit (with `Retry-After`).
+The design is recorded in [ADR 0003](docs/adr/0003-authentication-external-identity-provider.md).
 
 ## Database migrations
 

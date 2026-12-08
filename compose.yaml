@@ -12,6 +12,23 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
 
+  # OpenID Connect provider for local development. Imports keycloak/realm/mysfa-realm.json on
+  # first start: realm "mysfa", roles, clients and dev users (password from .env).
+  # Admin console: http://localhost:8180 (KEYCLOAK_ADMIN_USERNAME / KEYCLOAK_ADMIN_PASSWORD).
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_HOSTNAME: http://localhost:8180
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Set KEYCLOAK_ADMIN_PASSWORD in .env (see .env.example)}
+      KC_DEV_USER_PASSWORD: ${KEYCLOAK_DEV_USER_PASSWORD:?Set KEYCLOAK_DEV_USER_PASSWORD in .env (see .env.example)}
+      KC_INTEGRATION_CLIENT_SECRET: ${KEYCLOAK_INTEGRATION_CLIENT_SECRET:?Set KEYCLOAK_INTEGRATION_CLIENT_SECRET in .env (see .env.example)}
+    ports:
+      - "8180:8080"
+    volumes:
+      - ./keycloak/realm:/opt/keycloak/data/import:ro
+
   ollama:
     image: ollama/ollama
     ports:
