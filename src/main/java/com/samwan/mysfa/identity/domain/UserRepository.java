@@ -1,6 +1,7 @@
 package com.samwan.mysfa.identity.domain;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -20,6 +21,16 @@ public interface UserRepository extends Repository<User, UUID>, JpaSpecification
     boolean existsByEmail(String email);
 
     boolean existsByEmployeeNumber(String employeeNumber);
+
+    /** Everyone below the manager in the management chain; {@code union} stops at cycles. */
+    @Query(value = """
+            with recursive team(id) as (
+                select id from users where manager_id = :managerId
+                union
+                select u.id from users u join team t on u.manager_id = t.id)
+            select id from team
+            """, nativeQuery = true)
+    List<UUID> findReportsOf(@Param("managerId") UUID managerId);
 
     User save(User user);
 

@@ -20,6 +20,16 @@ public final class CurrentCaller {
         return auth.getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.toUnmodifiableSet());
     }
 
+    /** The token subject, or null outside an authenticated request. */
+    public static String subject() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth == null ? null : auth.getName();
+    }
+
+    public static boolean hasRole(String role) {
+        return authorities().contains("ROLE_" + role);
+    }
+
     public static boolean isAdmin() {
         return authorities().contains("ROLE_" + Roles.ADMIN);
     }

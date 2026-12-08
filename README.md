@@ -70,7 +70,8 @@ Every endpoint needs a JWT access token from the OpenID Connect provider, except
 | client `mysfa-integration` | `INTEGRATION` | read reference data (client credentials; no profile, no AI assistant) |
 
 Keycloak only authenticates. Within mySFA, **user groups** grant extra permissions
-(`REFERENCE_DATA_MANAGE`, `USERS_MANAGE`, `NAVIGATION_MANAGE`) on top of the token's roles, and
+(`REFERENCE_DATA_MANAGE`, `USERS_MANAGE`, `NAVIGATION_MANAGE`, `CUSTOMERS_ACCESS_ALL`) on top of
+the token's roles, and
 an admin can **deactivate** a user, which blocks them even though Keycloak still lets them sign
 in. See [ADR 0010](docs/adr/0010-identity-and-access.md).
 
@@ -138,6 +139,33 @@ curl -X PATCH http://localhost:8080/api/v1/industries/$ID \
 
 Errors use `application/problem+json` with a stable `code`; see the
 [error catalog](docs/api/problems.md).
+
+### Customers
+
+Accounts (the organisations you sell to) and their contacts. **Everyone sees only their
+scope**: reps their own accounts, managers their own and their team's (everyone who reports to
+them), and admins, integrations and holders of `CUSTOMERS_ACCESS_ALL` everything. Anything else
+is 404. See [ADR 0011](docs/adr/0011-customers-and-data-scoping.md).
+
+| Path | What |
+|---|---|
+| `/api/v1/accounts` | List (`?name=`, `ownerId`, `accountTypeId`, `industryId`, `countryId`, `regionId`, `active`), get, create, patch, delete |
+| `/api/v1/accounts/{id}/contacts` | List an account's contacts, or add one |
+| `/api/v1/contacts` | List (`?accountId=`, `name`, `active`), get, patch, delete |
+
+An account has a classification (account type, industry, rating), website, email, phone,
+description, physical and postal addresses (with county), country and region, and an
+`ownerId`. New accounts belong to their creator; managers can reassign within their team. Reps
+deactivate accounts; managers and admins can delete them, which deletes the contacts too.
+
+A contact has any number of emails and phone numbers, each with a `label` (`WORK`, `MOBILE`,
+`HOME`, `OTHER`) and at most one `primary`:
+
+```json
+{"firstName": "Wanjiru", "lastName": "Kamau", "jobTitle": "Buyer",
+ "emails": [{"address": "w.kamau@example.com"}],
+ "phones": [{"number": "+254 712 345678", "label": "MOBILE", "primary": true}]}
+```
 
 ### Identity and access
 

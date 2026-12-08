@@ -6,6 +6,8 @@ import com.samwan.mysfa.identity.domain.NavigationModule;
 import com.samwan.mysfa.identity.domain.NavigationModuleRepository;
 import com.samwan.mysfa.identity.domain.User;
 import com.samwan.mysfa.reference.ReferenceList;
+import com.samwan.mysfa.reference.ReferenceLookup;
+import com.samwan.mysfa.shared.persistence.Pages;
 import com.samwan.mysfa.shared.domain.AlreadyExistsException;
 import com.samwan.mysfa.shared.domain.BusinessRuleViolation;
 import com.samwan.mysfa.shared.domain.NotFoundException;
@@ -36,10 +38,10 @@ public class NavigationService {
     private final NavigationModuleRepository modules;
     private final NavigationMenuRepository menus;
     private final UserGroupService groups;
-    private final ReferenceChecks references;
+    private final ReferenceLookup references;
 
     NavigationService(NavigationModuleRepository modules, NavigationMenuRepository menus, UserGroupService groups,
-            ReferenceChecks references) {
+            ReferenceLookup references) {
         this.modules = modules;
         this.menus = menus;
         this.groups = groups;

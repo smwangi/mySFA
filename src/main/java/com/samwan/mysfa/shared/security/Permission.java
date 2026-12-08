@@ -12,7 +12,8 @@ public enum Permission {
 
     REFERENCE_DATA_MANAGE("Create, change and delete reference data"),
     USERS_MANAGE("Register users, edit their profiles and manage user groups"),
-    NAVIGATION_MANAGE("Manage navigation modules and menus");
+    NAVIGATION_MANAGE("Manage navigation modules and menus"),
+    CUSTOMERS_ACCESS_ALL("See and change every account and contact, whoever owns them");
 
     public static final String AUTHORITY_PREFIX = "PERM_";
 
