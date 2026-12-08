@@ -32,6 +32,12 @@ spring:
           authorities-claim-name: roles
           authority-prefix: ROLE_
 
+  jackson:
+    deserialization:
+      # Reject request bodies with properties the API does not define (typos, stale clients,
+      # attempts to set server-managed fields) instead of silently ignoring them.
+      fail-on-unknown-properties: true
+
   mvc:
     # Errors (404, validation failures, ...) are returned as RFC 9457 problem+json.
     problemdetails:
@@ -79,6 +85,10 @@ springdoc:
     enabled: ${API_DOCS_ENABLED:false}
 
 mysfa:
+  api:
+    idempotency:
+      # How long an Idempotency-Key and its stored response are kept.
+      ttl: 24h
   security:
     # Browser origins allowed to call the API (comma-separated, exact matches).
     cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}

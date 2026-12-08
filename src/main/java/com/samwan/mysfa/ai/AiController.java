@@ -1,5 +1,6 @@
 package com.samwan.mysfa.ai;
 
+import com.samwan.mysfa.shared.api.ProblemType;
 import io.github.bucket4j.ConsumptionProbe;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -52,12 +53,12 @@ public class AiController {
     @ExceptionHandler(RestClientException.class)
     public ProblemDetail modelUnavailable(RestClientException e) {
         logger.warn("AI model call failed: {}", e.getMessage());
-        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, "The AI model is not available right now.");
+        return ProblemType.SERVICE_UNAVAILABLE.problem("The AI model is not available right now.");
     }
 
     @ExceptionHandler(RateLimitExceededException.class)
     public ResponseEntity<ProblemDetail> rateLimited(RateLimitExceededException e) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS,
+        ProblemDetail problem = ProblemType.RATE_LIMITED.problem(
                 "Too many assistant requests. Try again in " + e.retryAfterSeconds() + " seconds.");
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                 .header(HttpHeaders.RETRY_AFTER, Long.toString(e.retryAfterSeconds()))

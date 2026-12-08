@@ -80,7 +80,7 @@ public class SecurityConfig {
         cors.setAllowedOrigins(properties.corsAllowedOrigins());
         cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         cors.setAllowedHeaders(List.of("Authorization", "Content-Type", "If-Match", "Idempotency-Key"));
-        cors.setExposedHeaders(List.of("Location", "ETag", "Retry-After"));
+        cors.setExposedHeaders(List.of("Location", "ETag", "Retry-After", "Idempotent-Replayed"));
         cors.setAllowCredentials(false); // bearer tokens, no cookies
         cors.setMaxAge(Duration.ofHours(1));
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
