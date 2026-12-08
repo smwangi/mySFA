@@ -70,8 +70,8 @@ Every endpoint needs a JWT access token from the OpenID Connect provider, except
 | client `mysfa-integration` | `INTEGRATION` | read reference data (client credentials; no profile, no AI assistant) |
 
 Keycloak only authenticates. Within mySFA, **user groups** grant extra permissions
-(`REFERENCE_DATA_MANAGE`, `USERS_MANAGE`, `NAVIGATION_MANAGE`, `CUSTOMERS_ACCESS_ALL`) on top of
-the token's roles, and
+(`REFERENCE_DATA_MANAGE`, `USERS_MANAGE`, `NAVIGATION_MANAGE`, `CUSTOMERS_ACCESS_ALL`,
+`CATALOG_MANAGE`) on top of the token's roles, and
 an admin can **deactivate** a user, which blocks them even though Keycloak still lets them sign
 in. See [ADR 0010](docs/adr/0010-identity-and-access.md).
 
@@ -166,6 +166,17 @@ A contact has any number of emails and phone numbers, each with a `label` (`WORK
  "emails": [{"address": "w.kamau@example.com"}],
  "phones": [{"number": "+254 712 345678", "label": "MOBILE", "primary": true}]}
 ```
+
+### Catalog
+
+`/api/v1/products`: the products you sell. Everyone can read the catalog (filter with `?name=`,
+`sku`, `categoryId`, `managerId`, `ownerId`, `active`); changing it needs `ADMIN` or
+`CATALOG_MANAGE`. A product has an optional unique `sku`, a name and description, a category, a
+product manager and owner (users), a `launchDate` and an optional `listPrice`. Retire products
+with `active: false`. See [ADR 0012](docs/adr/0012-catalog.md).
+
+Money is always `{"amount": "1500.00", "currency": "KES"}`: the amount is a decimal string, so
+clients never round it through a floating-point number.
 
 ### Identity and access
 

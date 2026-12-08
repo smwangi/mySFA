@@ -17,3 +17,4 @@ decision, add a new ADR that supersedes the old one and update the old one's sta
 | [0009](0009-reference-data.md) | Reference data: one table per list, shared shape, stable codes | Accepted |
 | [0010](0010-identity-and-access.md) | Identity and access: staff directory, groups and navigation in mySFA | Accepted |
 | [0011](0011-customers-and-data-scoping.md) | Customers: accounts, contacts and data scoping | Accepted |
+| [0012](0012-catalog.md) | Catalog: products, prices and money in the API | Accepted |
