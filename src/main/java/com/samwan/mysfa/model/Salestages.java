@@ -16,6 +16,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SoftDelete;
+import org.hibernate.annotations.SoftDeleteType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -25,12 +27,12 @@ import jakarta.validation.constraints.Size;
  */
 @Entity
 @Table(name = "SALESTAGES")//, catalog = "", schema = "TANGAZOLETUCRM")
+@SoftDelete(strategy = SoftDeleteType.TIMESTAMP, columnName = "deleted_at")
 @NamedQueries({
     @NamedQuery(name = "Salestages.findAll", query = "SELECT c FROM Salestages c")
     , @NamedQuery(name = "Salestages.findByStageId", query = "SELECT c FROM Salestages c WHERE c.stageId = :stageId")
     , @NamedQuery(name = "Salestages.findByStage", query = "SELECT c FROM Salestages c WHERE c.stage = :stage")
-    , @NamedQuery(name = "Salestages.findByIsactive", query = "SELECT c FROM Salestages c WHERE c.isactive = :isactive")
-    , @NamedQuery(name = "Salestages.findByIsdeleted", query = "SELECT c FROM Salestages c WHERE c.isdeleted = :isdeleted")})
+    , @NamedQuery(name = "Salestages.findByIsactive", query = "SELECT c FROM Salestages c WHERE c.isactive = :isactive")})
 public class Salestages implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -46,8 +48,6 @@ public class Salestages implements Serializable {
     private String sDescription;
     @Column(name = "ISACTIVE")
     private BigInteger isactive;
-    @Column(name = "ISDELETED")
-    private BigInteger isdeleted;
 
     public Salestages() {
     }
@@ -87,15 +87,6 @@ public class Salestages implements Serializable {
     public void setIsactive(BigInteger isactive) {
         this.isactive = isactive;
     }
-
-    public BigInteger getIsdeleted() {
-        return isdeleted;
-    }
-
-    public void setIsdeleted(BigInteger isdeleted) {
-        this.isdeleted = isdeleted;
-    }
-
     @Override
     public int hashCode() {
         int hash = 0;

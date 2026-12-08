@@ -17,6 +17,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SoftDelete;
+import org.hibernate.annotations.SoftDeleteType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -26,12 +28,12 @@ import jakarta.validation.constraints.Size;
  */
 @Entity
 @Table(name = "Departments")
+@SoftDelete(strategy = SoftDeleteType.TIMESTAMP, columnName = "deleted_at")
 @NamedQueries({
     @NamedQuery(name = "Departments.findAll", query = "SELECT c FROM Departments c")
     , @NamedQuery(name = "Departments.findByDepartmentId", query = "SELECT c FROM Departments c WHERE c.departmentId = :departmentId")
     , @NamedQuery(name = "Departments.findByDName", query = "SELECT c FROM Departments c WHERE c.dName = :dName")
-    , @NamedQuery(name = "Departments.findByIsactive", query = "SELECT c FROM Departments c WHERE c.isactive = :isactive")
-    , @NamedQuery(name = "Departments.findByIsdeleted", query = "SELECT c FROM Departments c WHERE c.isdeleted = :isdeleted")})
+    , @NamedQuery(name = "Departments.findByIsactive", query = "SELECT c FROM Departments c WHERE c.isactive = :isactive")})
 public class Departments implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -47,8 +49,6 @@ public class Departments implements Serializable {
     private String dName;
     @Column(name = "ISACTIVE")
     private BigInteger isactive;
-    @Column(name = "ISDELETED")
-    private BigInteger isdeleted;
 
     public Departments() {
     }
@@ -85,15 +85,6 @@ public class Departments implements Serializable {
     public void setIsactive(BigInteger isactive) {
         this.isactive = isactive;
     }
-
-    public BigInteger getIsdeleted() {
-        return isdeleted;
-    }
-
-    public void setIsdeleted(BigInteger isdeleted) {
-        this.isdeleted = isdeleted;
-    }
-
     @Override
     public int hashCode() {
         int hash = 0;

@@ -17,6 +17,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SoftDelete;
+import org.hibernate.annotations.SoftDeleteType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -26,6 +28,7 @@ import jakarta.validation.constraints.Size;
  */
 @Entity
 @Table(name = "SYSTEM_MODULES")//, catalog = "", schema = "TANGAZOLETUCRM")
+@SoftDelete(strategy = SoftDeleteType.TIMESTAMP, columnName = "deleted_at")
 @NamedQueries({
     @NamedQuery(name = "SystemModules.findAll", query = "SELECT c FROM SystemModules c")
     , @NamedQuery(name = "SystemModules.findByModuleId", query = "SELECT c FROM SystemModules c WHERE c.moduleId = :moduleId")
@@ -36,7 +39,6 @@ import jakarta.validation.constraints.Size;
     , @NamedQuery(name = "SystemModules.findByMGroupAccess", query = "SELECT c FROM SystemModules c WHERE c.mGroupAccess = :mGroupAccess")
     , @NamedQuery(name = "SystemModules.findByMIcon", query = "SELECT c FROM SystemModules c WHERE c.mIcon = :mIcon")
     , @NamedQuery(name = "SystemModules.findByIsactive", query = "SELECT c FROM SystemModules c WHERE c.isactive = :isactive")
-    , @NamedQuery(name = "SystemModules.findByIsdeleted", query = "SELECT c FROM SystemModules c WHERE c.isdeleted = :isdeleted")
     , @NamedQuery(name = "SystemModules.findByCountryIdFk", query = "SELECT c FROM SystemModules c WHERE c.countryIdFk = :countryIdFk")})
 public class SystemModules implements Serializable {
 
@@ -77,10 +79,6 @@ public class SystemModules implements Serializable {
     private BigInteger isactive;
     @Basic(optional = false)
     @NotNull
-    @Column(name = "ISDELETED", nullable = false)
-    private BigInteger isdeleted;
-    @Basic(optional = false)
-    @NotNull
     @Column(name = "COUNTRY_ID_FK", nullable = false)
     private BigInteger countryIdFk;
 
@@ -91,14 +89,13 @@ public class SystemModules implements Serializable {
         this.moduleId = moduleId;
     }
 
-    public SystemModules(Long moduleId, String mName, String mActive, String mDirectory, String mGroupAccess, BigInteger isactive, BigInteger isdeleted, BigInteger countryIdFk) {
+    public SystemModules(Long moduleId, String mName, String mActive, String mDirectory, String mGroupAccess, BigInteger isactive, BigInteger countryIdFk) {
         this.moduleId = moduleId;
         this.mName = mName;
         this.mActive = mActive;
         this.mDirectory = mDirectory;
         this.mGroupAccess = mGroupAccess;
         this.isactive = isactive;
-        this.isdeleted = isdeleted;
         this.countryIdFk = countryIdFk;
     }
 
@@ -165,15 +162,6 @@ public class SystemModules implements Serializable {
     public void setIsactive(BigInteger isactive) {
         this.isactive = isactive;
     }
-
-    public BigInteger getIsdeleted() {
-        return isdeleted;
-    }
-
-    public void setIsdeleted(BigInteger isdeleted) {
-        this.isdeleted = isdeleted;
-    }
-
     public BigInteger getCountryIdFk() {
         return countryIdFk;
     }

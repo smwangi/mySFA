@@ -60,7 +60,7 @@ change. Never edit a migration that has already run.
 
 ### Reference data (CRUD)
 
-Every resource below supports the same four operations:
+Every resource below supports the same five operations:
 
 | Method | Path              | Result                                                           |
 |--------|-------------------|------------------------------------------------------------------|
@@ -68,6 +68,10 @@ Every resource below supports the same four operations:
 | `GET`  | `/{resource}/{id}`| One row, or 404                                                  |
 | `POST` | `/{resource}`     | Creates a row; the database assigns the id. 201 with `Location`. |
 | `PUT`  | `/{resource}/{id}`| Replaces the row (send the full object), or 404                  |
+| `DELETE` | `/{resource}/{id}`| Soft delete, 204. 404 if missing or already deleted.           |
+
+Deletes are soft: the row stays in the database with `deleted_at` set and is hidden from every
+read. There is no API to undelete yet; restore a row by clearing `deleted_at` in the database.
 
 Resources: `account-types`, `activity-types`, `countries`, `industries`, `lead-sources`,
 `opportunities`, `product-categories`, `regions`, `roles`, `sales-stages`, `system-menus`,

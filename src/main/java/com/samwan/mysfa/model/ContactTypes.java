@@ -17,6 +17,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SoftDelete;
+import org.hibernate.annotations.SoftDeleteType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -26,12 +28,12 @@ import jakarta.validation.constraints.Size;
  */
 @Entity(name = "ContactTypes")
 @Table(name = "ContactTypes")
+@SoftDelete(strategy = SoftDeleteType.TIMESTAMP, columnName = "deleted_at")
 @NamedQueries({
     @NamedQuery(name = "ContactTypes.findAll", query = "SELECT c FROM ContactTypes c")
     , @NamedQuery(name = "ContactTypes.findByContactTypeId", query = "SELECT c FROM ContactTypes c WHERE c.contactTypeId = :contactTypeId")
     , @NamedQuery(name = "ContactTypes.findByCType", query = "SELECT c FROM ContactTypes c WHERE c.cType = :cType")
-    , @NamedQuery(name = "Contacttypes.findByIsactive", query = "SELECT c FROM ContactTypes c WHERE c.isactive = :isactive")
-    , @NamedQuery(name = "ContactTypes.findByIsdeleted", query = "SELECT c FROM ContactTypes c WHERE c.isdeleted = :isdeleted")})
+    , @NamedQuery(name = "Contacttypes.findByIsactive", query = "SELECT c FROM ContactTypes c WHERE c.isactive = :isactive")})
 public class ContactTypes implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -45,8 +47,6 @@ public class ContactTypes implements Serializable {
     private String cType;
     @Column(name = "ISACTIVE")
     private BigInteger isactive;
-    @Column(name = "ISDELETED")
-    private BigInteger isdeleted;
 
     public ContactTypes() {
     }
@@ -78,15 +78,6 @@ public class ContactTypes implements Serializable {
     public void setIsactive(BigInteger isactive) {
         this.isactive = isactive;
     }
-
-    public BigInteger getIsdeleted() {
-        return isdeleted;
-    }
-
-    public void setIsdeleted(BigInteger isdeleted) {
-        this.isdeleted = isdeleted;
-    }
-
     @Override
     public int hashCode() {
         int hash = 0;

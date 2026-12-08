@@ -18,6 +18,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SoftDelete;
+import org.hibernate.annotations.SoftDeleteType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -27,6 +29,7 @@ import jakarta.validation.constraints.Size;
  */
 @Entity
 @Table(name = "PRODUCTS")//, catalog = "", schema = "TANGAZOLETUCRM")
+@SoftDelete(strategy = SoftDeleteType.TIMESTAMP, columnName = "deleted_at")
 @NamedQueries({
     @NamedQuery(name = "Products.findAll", query = "SELECT c FROM Products c")
     , @NamedQuery(name = "Products.findByProductId", query = "SELECT c FROM Products c WHERE c.productId = :productId")
@@ -36,7 +39,6 @@ import jakarta.validation.constraints.Size;
     , @NamedQuery(name = "Products.findByAddedby", query = "SELECT c FROM Products c WHERE c.addedby = :addedby")
     , @NamedQuery(name = "Products.findByDateadded", query = "SELECT c FROM Products c WHERE c.dateadded = :dateadded")
     , @NamedQuery(name = "Products.findByIsactive", query = "SELECT c FROM Products c WHERE c.isactive = :isactive")
-    , @NamedQuery(name = "Products.findByIsdeleted", query = "SELECT c FROM Products c WHERE c.isdeleted = :isdeleted")
     , @NamedQuery(name = "Products.findByPManager", query = "SELECT c FROM Products c WHERE c.pManager = :pManager")
     , @NamedQuery(name = "Products.findByPOwner", query = "SELECT c FROM Products c WHERE c.pOwner = :pOwner")
     , @NamedQuery(name = "Products.findByPCategory", query = "SELECT c FROM Products c WHERE c.pCategory = :pCategory")})
@@ -64,8 +66,6 @@ public class Products implements Serializable {
     private Date dateadded;
     @Column(name = "ISACTIVE")
     private BigInteger isactive;
-    @Column(name = "ISDELETED")
-    private BigInteger isdeleted;
     @Column(name = "P_MANAGER")
     private BigInteger pManager;
     @Column(name = "P_OWNER")
@@ -140,15 +140,6 @@ public class Products implements Serializable {
     public void setIsactive(BigInteger isactive) {
         this.isactive = isactive;
     }
-
-    public BigInteger getIsdeleted() {
-        return isdeleted;
-    }
-
-    public void setIsdeleted(BigInteger isdeleted) {
-        this.isdeleted = isdeleted;
-    }
-
     public BigInteger getPManager() {
         return pManager;
     }

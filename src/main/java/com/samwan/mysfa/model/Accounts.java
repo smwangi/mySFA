@@ -17,6 +17,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SoftDelete;
+import org.hibernate.annotations.SoftDeleteType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -26,6 +28,7 @@ import jakarta.validation.constraints.Size;
  */
 @Entity
 @Table(name = "ACCOUNTS")
+@SoftDelete(strategy = SoftDeleteType.TIMESTAMP, columnName = "deleted_at")
 @NamedQueries({
     @NamedQuery(name = "Accounts.findAll", query = "SELECT c FROM Accounts c")
     , @NamedQuery(name = "Accounts.findByAccountId", query = "SELECT c FROM Accounts c WHERE c.accountId = :accountId")
@@ -42,7 +45,6 @@ import jakarta.validation.constraints.Size;
     , @NamedQuery(name = "Accounts.findByAddedby", query = "SELECT c FROM Accounts c WHERE c.addedby = :addedby")
     , @NamedQuery(name = "Accounts.findByDateadded", query = "SELECT c FROM Accounts c WHERE c.dateadded = :dateadded")
     , @NamedQuery(name = "Accounts.findByIsactive", query = "SELECT c FROM Accounts c WHERE c.isactive = :isactive")
-    , @NamedQuery(name = "Accounts.findByIsdeleted", query = "SELECT c FROM Accounts c WHERE c.isdeleted = :isdeleted")
     , @NamedQuery(name = "Accounts.findByAccountTypeIdFk", query = "SELECT c FROM Accounts c WHERE c.accountTypeIdFk = :accountTypeIdFk")
     , @NamedQuery(name = "Accounts.findByAssignedto", query = "SELECT c FROM Accounts c WHERE c.assignedto = :assignedto")
     , @NamedQuery(name = "Accounts.findByRegionId", query = "SELECT c FROM Accounts c WHERE c.regionId = :regionId")})
@@ -87,8 +89,6 @@ public class Accounts implements Serializable {
     private Date dateadded;
     @Column(name = "ISACTIVE")
     private BigInteger isactive;
-    @Column(name = "ISDELETED")
-    private BigInteger isdeleted;
     @Column(name = "ACCOUNT_TYPE_ID_FK")
     private BigInteger accountTypeIdFk;
     @Column(name = "ASSIGNEDTO")
@@ -214,15 +214,6 @@ public class Accounts implements Serializable {
     public void setIsactive(BigInteger isactive) {
         this.isactive = isactive;
     }
-
-    public BigInteger getIsdeleted() {
-        return isdeleted;
-    }
-
-    public void setIsdeleted(BigInteger isdeleted) {
-        this.isdeleted = isdeleted;
-    }
-
     public BigInteger getAccountTypeIdFk() {
         return accountTypeIdFk;
     }

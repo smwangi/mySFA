@@ -17,6 +17,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SoftDelete;
+import org.hibernate.annotations.SoftDeleteType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -26,6 +28,7 @@ import jakarta.validation.constraints.Size;
  */
 @Entity
 @Table(name = "OPPORTUNITIES")//, catalog = "", schema = "TANGAZOLETUCRM")
+@SoftDelete(strategy = SoftDeleteType.TIMESTAMP, columnName = "deleted_at")
 @NamedQueries({
     @NamedQuery(name = "Opportunities.findAll", query = "SELECT c FROM Opportunities c")
     , @NamedQuery(name = "Opportunities.findByOpportunityId", query = "SELECT c FROM Opportunities c WHERE c.opportunityId = :opportunityId")
@@ -43,7 +46,6 @@ import jakarta.validation.constraints.Size;
     , @NamedQuery(name = "Opportunities.findByDateadded", query = "SELECT c FROM Opportunities c WHERE c.dateadded = :dateadded")
     , @NamedQuery(name = "Opportunities.findByAddedby", query = "SELECT c FROM Opportunities c WHERE c.addedby = :addedby")
     , @NamedQuery(name = "Opportunities.findByIsactive", query = "SELECT c FROM Opportunities c WHERE c.isactive = :isactive")
-    , @NamedQuery(name = "Opportunities.findByIsdeleted", query = "SELECT c FROM Opportunities c WHERE c.isdeleted = :isdeleted")
     , @NamedQuery(name = "Opportunities.findByVisitId", query = "SELECT c FROM Opportunities c WHERE c.visitId = :visitId")
     , @NamedQuery(name = "Opportunities.findByIsconverted", query = "SELECT c FROM Opportunities c WHERE c.isconverted = :isconverted")
     , @NamedQuery(name = "Opportunities.findByProductId", query = "SELECT c FROM Opportunities c WHERE c.productId = :productId")
@@ -92,8 +94,6 @@ public class Opportunities implements Serializable {
     private BigInteger addedby;
     @Column(name = "ISACTIVE")
     private BigInteger isactive;
-    @Column(name = "ISDELETED")
-    private BigInteger isdeleted;
     @Column(name = "VISIT_ID")
     private BigInteger visitId;
     @Column(name = "ISCONVERTED")
@@ -242,15 +242,6 @@ public class Opportunities implements Serializable {
     public void setIsactive(BigInteger isactive) {
         this.isactive = isactive;
     }
-
-    public BigInteger getIsdeleted() {
-        return isdeleted;
-    }
-
-    public void setIsdeleted(BigInteger isdeleted) {
-        this.isdeleted = isdeleted;
-    }
-
     public BigInteger getVisitId() {
         return visitId;
     }

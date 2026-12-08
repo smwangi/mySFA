@@ -74,6 +74,16 @@ public abstract class AbstractBaseService<T, R extends BaseRepository<T>> implem
         return Optional.of(repository.save(entity));
     }
 
+    @Override
+    @Transactional
+    public boolean delete(Long id) {
+        if (!repository.existsById(id)) {
+            return false;
+        }
+        repository.deleteById(id); // @SoftDelete turns this into an UPDATE ... SET deleted_at
+        return true;
+    }
+
     private Specification<T> isActive(boolean active) {
         return (root, query, cb) -> {
             Path<Object> flag = root.get("isactive");
