@@ -2,17 +2,23 @@ spring:
   application:
     name: mysfa
 
+  # Local secrets live in .env (git-ignored; copy .env.example). Real environment variables
+  # take precedence, so deployments can inject credentials without a file.
+  config:
+    import: optional:file:.env[.properties]
+
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/mysfa}
-    username: ${DB_USERNAME:mysfa}
-    password: ${DB_PASSWORD:mysfa}
+    # No defaults on purpose: credentials must come from .env or the environment.
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
 
   jpa:
     open-in-view: false
     hibernate:
-      # "update" lets Hibernate create the tables on a fresh database while the schema settles.
-      # Switch to "validate" (and add Flyway migrations) before this runs anywhere that matters.
-      ddl-auto: ${DDL_AUTO:update}
+      # Flyway owns the schema (src/main/resources/db/migration). Hibernate only checks that
+      # the entities match it and fails fast at startup if they don't.
+      ddl-auto: validate
     show-sql: false
 
   servlet:

@@ -11,6 +11,7 @@ Sales force automation backend: Spring Boot 4.2, Spring Data JPA (PostgreSQL), S
 ## Run locally
 
 ```bash
+cp .env.example .env            # first time only: then set DB_PASSWORD in .env
 docker compose up -d postgres   # PostgreSQL on :5432
 ./mvnw spring-boot:run
 ```
@@ -25,17 +26,35 @@ OLLAMA_PULL_MODEL=when_missing ./mvnw spring-boot:run   # downloads llama3.2 on 
 
 ## Configuration
 
-Everything has a local-dev default in `src/main/resources/application.yml`. Override with environment variables:
+Secrets are never committed. Create your local `.env` from the template and set a password:
 
-| Variable          | Default                                   |
-|-------------------|-------------------------------------------|
-| `DB_URL`          | `jdbc:postgresql://localhost:5432/mysfa`  |
-| `DB_USERNAME`     | `mysfa`                                   |
-| `DB_PASSWORD`     | `mysfa`                                   |
-| `DDL_AUTO`        | `update`                                  |
-| `OLLAMA_BASE_URL` | `http://localhost:11434`                  |
-| `OLLAMA_MODEL`    | `llama3.2`                                |
-| `OLLAMA_PULL_MODEL` | `never` (`when_missing` to auto-download) |
+```bash
+cp .env.example .env
+# then edit .env and set DB_PASSWORD
+```
+
+`.env` is git-ignored. Both Docker Compose and the app read it; real environment variables
+override it, which is how deployments should supply credentials.
+
+| Variable            | Required | Default                                   |
+|---------------------|----------|-------------------------------------------|
+| `DB_USERNAME`       | yes      | none                                      |
+| `DB_PASSWORD`       | yes      | none                                      |
+| `DB_NAME`           | no       | `mysfa` (Docker Compose only)             |
+| `DB_URL`            | no       | `jdbc:postgresql://localhost:5432/mysfa`  |
+| `OLLAMA_BASE_URL`   | no       | `http://localhost:11434`                  |
+| `OLLAMA_MODEL`      | no       | `llama3.2`                                |
+| `OLLAMA_PULL_MODEL` | no       | `never` (`when_missing` to auto-download) |
+
+## Database migrations
+
+[Flyway](https://documentation.red-gate.com/flyway) manages the schema. Migrations live in
+`src/main/resources/db/migration` and run automatically at startup. Hibernate runs with
+`ddl-auto=validate`, so it never changes the schema itself: the app refuses to start if the
+entities and the tables disagree.
+
+To change the schema, add a new file such as `V2__add_contact_phone.sql` alongside the entity
+change. Never edit a migration that has already run.
 
 ## Endpoints
 
