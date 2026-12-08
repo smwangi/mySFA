@@ -11,6 +11,6 @@ import com.samwan.mysfa.model.Usergroups;
  *
  * @author smwangi
  */
-public interface RoleService extends BaseService<Usergroups, Long>{
+public interface RoleService extends BaseService<Usergroups>{
     
 }

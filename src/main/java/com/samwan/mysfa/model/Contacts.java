@@ -9,18 +9,15 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Date;
-import javax.persistence.Basic;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.persistence.Basic;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.NamedQueries;
+import jakarta.persistence.NamedQuery;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 /**
  *
@@ -28,7 +25,6 @@ import javax.xml.bind.annotation.XmlRootElement;
  */
 @Entity
 @Table(name = "CONTACTS")
-@XmlRootElement
 @NamedQueries({
     @NamedQuery(name = "Contacts.findAll", query = "SELECT c FROM Contacts c")
     , @NamedQuery(name = "Contacts.findByContactId", query = "SELECT c FROM Contacts c WHERE c.contactId = :contactId")
@@ -48,7 +44,7 @@ public class Contacts implements Serializable {
     @Id
     @Basic(optional = false)
     @NotNull
-    @Column(name = "CONTACT_ID", nullable = false, precision = 0, scale = -127)
+    @Column(name = "CONTACT_ID", nullable = false)
     private Long contactId;
     @Column(name = "ACCOUNT_ID_FK")
     private BigInteger accountIdFk;
@@ -61,7 +57,6 @@ public class Contacts implements Serializable {
     @Column(name = "ADDEDBY")
     private BigInteger addedby;
     @Column(name = "DATEADDED")
-    @Temporal(TemporalType.TIMESTAMP)
     private Date dateadded;
     @Column(name = "ISACTIVE")
     private BigInteger isactive;
@@ -183,7 +178,7 @@ public class Contacts implements Serializable {
 
     @Override
     public String toString() {
-        return "com.samwan.my_sfa.model.Contacts[ contactId=" + contactId + " ]";
+        return "com.samwan.mysfa.model.Contacts[ contactId=" + contactId + " ]";
     }
     
 }

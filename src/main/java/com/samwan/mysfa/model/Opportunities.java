@@ -8,19 +8,15 @@ package com.samwan.mysfa.model;
 import java.io.Serializable;
 import java.math.BigInteger;
 import java.util.Date;
-import javax.persistence.Basic;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.Lob;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.persistence.Basic;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.NamedQueries;
+import jakarta.persistence.NamedQuery;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 /**
  *
@@ -28,7 +24,6 @@ import javax.xml.bind.annotation.XmlRootElement;
  */
 @Entity
 @Table(name = "OPPORTUNITIES")//, catalog = "", schema = "TANGAZOLETUCRM")
-@XmlRootElement
 @NamedQueries({
     @NamedQuery(name = "Opportunities.findAll", query = "SELECT c FROM Opportunities c")
     , @NamedQuery(name = "Opportunities.findByOpportunityId", query = "SELECT c FROM Opportunities c WHERE c.opportunityId = :opportunityId")
@@ -60,7 +55,7 @@ public class Opportunities implements Serializable {
     @Id
     @Basic(optional = false)
     @NotNull
-    @Column(name = "OPPORTUNITY_ID", nullable = false, precision = 0, scale = -127)
+    @Column(name = "OPPORTUNITY_ID", nullable = false)
     private Long opportunityId;
     @Size(max = 100)
     @Column(name = "O_NAME", length = 100)
@@ -73,7 +68,6 @@ public class Opportunities implements Serializable {
     @Column(name = "O_TYPE")
     private BigInteger oType;
     @Column(name = "O_ECLOSEDATE")
-    @Temporal(TemporalType.TIMESTAMP)
     private Date oEclosedate;
     @Column(name = "O_LEADSOURCE")
     private BigInteger oLeadsource;
@@ -89,11 +83,9 @@ public class Opportunities implements Serializable {
     private String oProbability;
     @Column(name = "O_CONTACT")
     private BigInteger oContact;
-    @Lob
-    @Column(name = "O_DESCRIPTIONXXX")
+    @Column(name = "O_DESCRIPTIONXXX", columnDefinition = "text")
     private String oDescriptionxxx;
     @Column(name = "DATEADDED")
-    @Temporal(TemporalType.TIMESTAMP)
     private Date dateadded;
     @Column(name = "ADDEDBY")
     private BigInteger addedby;
@@ -328,7 +320,7 @@ public class Opportunities implements Serializable {
 
     @Override
     public String toString() {
-        return "com.samwan.my_sfa.model.Opportunities[ opportunityId=" + opportunityId + " ]";
+        return "com.samwan.mysfa.model.Opportunities[ opportunityId=" + opportunityId + " ]";
     }
     
 }

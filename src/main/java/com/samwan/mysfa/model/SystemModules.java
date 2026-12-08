@@ -8,16 +8,15 @@ package com.samwan.mysfa.model;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import javax.persistence.Basic;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
-import javax.persistence.Table;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.persistence.Basic;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.NamedQueries;
+import jakarta.persistence.NamedQuery;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 /**
  *
@@ -25,7 +24,6 @@ import javax.xml.bind.annotation.XmlRootElement;
  */
 @Entity
 @Table(name = "SYSTEM_MODULES")//, catalog = "", schema = "TANGAZOLETUCRM")
-@XmlRootElement
 @NamedQueries({
     @NamedQuery(name = "SystemModules.findAll", query = "SELECT c FROM SystemModules c")
     , @NamedQuery(name = "SystemModules.findByModuleId", query = "SELECT c FROM SystemModules c WHERE c.moduleId = :moduleId")
@@ -205,7 +203,7 @@ public class SystemModules implements Serializable {
 
     @Override
     public String toString() {
-        return "com.samwan.my_sfa.model.SystemModules[ moduleId=" + moduleId + " ]";
+        return "com.samwan.mysfa.model.SystemModules[ moduleId=" + moduleId + " ]";
     }
     
 }

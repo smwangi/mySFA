@@ -11,6 +11,6 @@ import com.samwan.mysfa.model.SystemModules;
  *
  * @author smwangi
  */
-public interface SystemModuleService extends BaseService<SystemModules, Long>{
+public interface SystemModuleService extends BaseService<SystemModules>{
     
 }

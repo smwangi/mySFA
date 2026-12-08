@@ -11,6 +11,6 @@ import com.samwan.mysfa.model.Opportunities;
  *
  * @author smwangi
  */
-public interface OpportunityService extends BaseService<Opportunities, Integer>{
+public interface OpportunityService extends BaseService<Opportunities>{
     
 }

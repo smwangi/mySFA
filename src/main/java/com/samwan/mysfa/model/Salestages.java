@@ -7,17 +7,15 @@ package com.samwan.mysfa.model;
 
 import java.io.Serializable;
 import java.math.BigInteger;
-import javax.persistence.Basic;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.Lob;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
-import javax.persistence.Table;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.persistence.Basic;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.NamedQueries;
+import jakarta.persistence.NamedQuery;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 /**
  *
@@ -25,7 +23,6 @@ import javax.xml.bind.annotation.XmlRootElement;
  */
 @Entity
 @Table(name = "SALESTAGES")//, catalog = "", schema = "TANGAZOLETUCRM")
-@XmlRootElement
 @NamedQueries({
     @NamedQuery(name = "Salestages.findAll", query = "SELECT c FROM Salestages c")
     , @NamedQuery(name = "Salestages.findByStageId", query = "SELECT c FROM Salestages c WHERE c.stageId = :stageId")
@@ -39,13 +36,12 @@ public class Salestages implements Serializable {
     @Id
     @Basic(optional = false)
     @NotNull
-    @Column(name = "STAGE_ID", nullable = false, precision = 0, scale = -127)
+    @Column(name = "STAGE_ID", nullable = false)
     private Long stageId;
     @Size(max = 45)
     @Column(name = "STAGE", length = 45)
     private String stage;
-    @Lob
-    @Column(name = "S_DESCRIPTION")
+    @Column(name = "S_DESCRIPTION", columnDefinition = "text")
     private String sDescription;
     @Column(name = "ISACTIVE")
     private BigInteger isactive;
@@ -121,7 +117,7 @@ public class Salestages implements Serializable {
 
     @Override
     public String toString() {
-        return "com.samwan.my_sfa.model.Salestages[ stageId=" + stageId + " ]";
+        return "com.samwan.mysfa.model.Salestages[ stageId=" + stageId + " ]";
     }
     
 }

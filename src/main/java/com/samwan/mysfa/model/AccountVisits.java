@@ -8,19 +8,15 @@ package com.samwan.mysfa.model;
 import java.io.Serializable;
 import java.math.BigInteger;
 import java.util.Date;
-import javax.persistence.Basic;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.Lob;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.persistence.Basic;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.NamedQueries;
+import jakarta.persistence.NamedQuery;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 /**
  *
@@ -28,7 +24,6 @@ import javax.xml.bind.annotation.XmlRootElement;
  */
 @Entity(name = "AccountVisits")
 @Table(name = "AccountVisits")
-@XmlRootElement
 @NamedQueries({
 //    @NamedQuery(name = "AccountVisits.findAll", query = "SELECT c FROM AccountVisits c")
 //    , @NamedQuery(name = "AccountVisits.findByVisitId", query = "SELECT c FROM AccountVisits c WHERE c.visitId = :visitId")
@@ -54,7 +49,7 @@ public class AccountVisits implements Serializable {
     @Id
     @Basic(optional = false)
     @NotNull
-    @Column(name = "VISIT_ID", nullable = false, precision = 0, scale = -127)
+    @Column(name = "VISIT_ID", nullable = false)
     private Long visitId;
     @Column(name = "ACCOUNT_ID_FK")
     private BigInteger accountIdFk;
@@ -62,7 +57,6 @@ public class AccountVisits implements Serializable {
     @Column(name = "VISITREASON", length = 255)
     private String visitreason;
     @Column(name = "STARTDATE")
-    @Temporal(TemporalType.TIMESTAMP)
     private Date startdate;
     @Column(name = "VISITLEAD")
     private BigInteger visitlead;
@@ -72,7 +66,6 @@ public class AccountVisits implements Serializable {
     @Column(name = "ADDEDBY")
     private BigInteger addedby;
     @Column(name = "DATEADDED")
-    @Temporal(TemporalType.TIMESTAMP)
     private Date dateadded;
     @Column(name = "ISACTIVE")
     private BigInteger isactive;
@@ -82,7 +75,6 @@ public class AccountVisits implements Serializable {
     @Column(name = "VISITDESCRIPTION", length = 255)
     private String visitdescription;
     @Column(name = "ENDDATE")
-    @Temporal(TemporalType.TIMESTAMP)
     private Date enddate;
     @Size(max = 20)
     @Column(name = "V_COLOR", length = 20)
@@ -91,11 +83,9 @@ public class AccountVisits implements Serializable {
     private BigInteger ispostphoned;
     @Column(name = "ACTIVITY_STATUS")
     private BigInteger activityStatus;
-    @Lob
-    @Column(name = "UPDATES")
+    @Column(name = "UPDATES", columnDefinition = "text")
     private String updates;
-    @Lob
-    @Column(name = "PRESENT")
+    @Column(name = "PRESENT", columnDefinition = "text")
     private String present;
 
     public AccountVisits() {
@@ -263,7 +253,7 @@ public class AccountVisits implements Serializable {
 
     @Override
     public String toString() {
-        return "com.samwan.my_sfa.model.AccountVisits[ visitId=" + visitId + " ]";
+        return "com.samwan.mysfa.model.AccountVisits[ visitId=" + visitId + " ]";
     }
     
 }

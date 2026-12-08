@@ -10,6 +10,6 @@ import com.samwan.mysfa.model.VisitModes;
  *
  * @author smwangi
  */
-public interface VisitModeService extends BaseService<VisitModes,Long> {
+public interface VisitModeService extends BaseService<VisitModes> {
     
 }
