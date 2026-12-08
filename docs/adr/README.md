@@ -1,0 +1,15 @@
+# Architecture Decision Records
+
+Each significant architectural decision is recorded here as a short Markdown file
+([format](0001-record-architecture-decisions.md)). ADRs are immutable once accepted: to change a
+decision, add a new ADR that supersedes the old one and update the old one's status.
+
+| ADR | Title | Status |
+|-----|-------|--------|
+| [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
+| [0002](0002-modular-monolith-with-ddd.md) | Modular monolith with DDD where the domain is rich | Accepted |
+| [0003](0003-authentication-external-identity-provider.md) | Authentication through an external identity provider | Accepted |
+| [0004](0004-uuidv7-identifiers.md) | UUIDv7 identifiers | Accepted |
+| [0005](0005-api-conventions.md) | HTTP API conventions | Accepted |
+| [0006](0006-persistence-postgresql-flyway.md) | Persistence: PostgreSQL, Flyway and a clean schema | Accepted |
+| [0007](0007-testing-strategy.md) | Testing strategy | Accepted |

@@ -2,6 +2,7 @@ package com.samwan.mysfa.services;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.samwan.mysfa.TestcontainersConfiguration;
 import com.samwan.mysfa.model.AccountTypes;
 import com.samwan.mysfa.model.VisitModes;
 import com.samwan.mysfa.services.impl.AccountTypeServiceImpl;
@@ -16,20 +17,17 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * Exercises the generic service layer against an in-memory H2 database, covering both kinds of
+ * Exercises the generic service layer, covering both kinds of
  * {@code isactive} column: real booleans (VisitModes) and Oracle-style 0/1 numbers (AccountTypes).
  *
- * <p>The schema comes from the real Flyway migrations (H2 in PostgreSQL mode) and Hibernate
- * validates the entities against it, so entity/migration drift fails this test.
+ * <p>Runs on real PostgreSQL (Testcontainers). The schema comes from the Flyway migrations and
+ * Hibernate validates the entities against it, so entity/migration drift fails this test.
  */
 @DataJpaTest(properties = {
         "spring.test.database.replace=none",
-        "spring.datasource.url=jdbc:h2:mem:mysfa;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH",
-        "spring.datasource.username=sa",
-        "spring.datasource.password=",
         "spring.jpa.hibernate.ddl-auto=validate"
 })
-@Import({VisitModeServiceImpl.class, AccountTypeServiceImpl.class})
+@Import({TestcontainersConfiguration.class, VisitModeServiceImpl.class, AccountTypeServiceImpl.class})
 class AbstractBaseServiceTest {
 
     @Autowired

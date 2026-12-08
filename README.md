@@ -1,5 +1,7 @@
 # mySFA
 
+[![CI](https://github.com/smwangi/mySFA/actions/workflows/ci.yml/badge.svg)](https://github.com/smwangi/mySFA/actions/workflows/ci.yml)
+
 Sales force automation backend: Spring Boot 4.2, Spring Data JPA (PostgreSQL), Spring AI 2.1 (Ollama).
 
 ## Requirements
@@ -87,6 +89,8 @@ Users are deliberately not exposed yet: they hold password hashes and need their
 
 ### Other
 
+- `GET /swagger-ui.html` serves interactive API docs; `GET /v3/api-docs` returns the OpenAPI document
+
 - `POST /ai/ask` with body `{"question": "..."}` asks the AI assistant
 - `GET /actuator/health` returns the health check
 
@@ -96,4 +100,21 @@ Users are deliberately not exposed yet: they hold password hashes and need their
 ./mvnw test
 ```
 
-Repository/service tests run against in-memory H2; controller tests use MockMvc. No database or Ollama is needed.
+Tests need Docker: persistence and application tests start a real PostgreSQL with
+[Testcontainers](https://testcontainers.com/). Ollama is not needed.
+
+If you use **OrbStack** and `/var/run/docker.sock` does not exist, point Testcontainers at
+OrbStack's socket first:
+
+```bash
+export DOCKER_HOST=unix://$HOME/.orbstack/run/docker.sock
+```
+
+The build also verifies the architecture: Spring Modulith checks module boundaries
+(`ModularityTests`, which writes diagrams to `target/spring-modulith-docs`), and ArchUnit checks
+coding rules (`ArchitectureTests`). CI runs `./mvnw verify` on every push and pull request.
+
+## Architecture
+
+mySFA is moving to a domain-driven modular monolith. The decisions and their reasons are recorded
+as [Architecture Decision Records](docs/adr/README.md).
