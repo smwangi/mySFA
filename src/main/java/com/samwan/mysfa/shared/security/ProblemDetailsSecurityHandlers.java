@@ -3,9 +3,9 @@ package com.samwan.mysfa.shared.security;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import org.springframework.http.HttpStatus;
+import com.samwan.mysfa.shared.api.ProblemType;
+import java.net.URI;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
@@ -33,25 +33,21 @@ final class ProblemDetailsSecurityHandlers implements AuthenticationEntryPoint, 
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException e)
             throws IOException {
         entryPoint.commence(request, response, e);
-        write(request, response, HttpStatus.UNAUTHORIZED, "A valid bearer access token is required.");
+        write(request, response, ProblemType.UNAUTHENTICATED, "A valid bearer access token is required.");
     }
 
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response, AccessDeniedException e)
             throws IOException {
         accessDenied.handle(request, response, e);
-        write(request, response, HttpStatus.FORBIDDEN, "Your role does not allow this operation.");
+        write(request, response, ProblemType.FORBIDDEN, "Your role does not allow this operation.");
     }
 
-    private void write(HttpServletRequest request, HttpServletResponse response, HttpStatus status, String detail)
+    private void write(HttpServletRequest request, HttpServletResponse response, ProblemType type, String detail)
             throws IOException {
-        Map<String, Object> problem = new LinkedHashMap<>();
-        problem.put("type", "about:blank");
-        problem.put("title", status.getReasonPhrase());
-        problem.put("status", status.value());
-        problem.put("detail", detail);
-        problem.put("instance", request.getRequestURI());
-        response.setStatus(status.value());
+        ProblemDetail problem = type.problem(detail);
+        problem.setInstance(URI.create(request.getRequestURI()));
+        response.setStatus(type.status().value());
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
         json.writeValue(response.getOutputStream(), problem);
     }

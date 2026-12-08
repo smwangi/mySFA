@@ -19,7 +19,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.samwan.mysfa.ai.AiController;
 import com.samwan.mysfa.ai.AskRateLimiter;
 import com.samwan.mysfa.ai.SalesAssistant;
-import com.samwan.mysfa.controllers.ApiExceptionHandler;
+import com.samwan.mysfa.shared.api.ApiExceptionHandler;
 import com.samwan.mysfa.controllers.VisitModeController;
 import com.samwan.mysfa.model.VisitModes;
 import com.samwan.mysfa.services.VisitModeService;

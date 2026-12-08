@@ -17,6 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.samwan.mysfa.model.VisitModes;
+import com.samwan.mysfa.shared.api.ApiExceptionHandler;
 import com.samwan.mysfa.shared.security.SecurityConfig;
 import com.samwan.mysfa.services.VisitModeService;
 import java.util.List;
