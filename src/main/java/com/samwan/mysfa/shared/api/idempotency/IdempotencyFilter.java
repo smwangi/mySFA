@@ -105,8 +105,8 @@ public class IdempotencyFilter extends OncePerRequestFilter {
         if (wrapped.getStatus() >= 500) {
             store.release(caller, key);
         } else {
-            store.complete(caller, key, wrapped.getStatus(), wrapped.getContentType(),
-                    wrapped.getHeader(HttpHeaders.LOCATION), wrapped.getContentAsByteArray());
+            store.complete(caller, key, new IdempotencyStore.StoredResponse(wrapped.getStatus(), wrapped.getContentType(),
+                    wrapped.getHeader(HttpHeaders.LOCATION), wrapped.getHeader(HttpHeaders.ETAG), wrapped.getContentAsByteArray()));
         }
         wrapped.copyBodyToResponse();
     }
@@ -126,6 +126,9 @@ public class IdempotencyFilter extends OncePerRequestFilter {
             }
             if (stored.location() != null) {
                 response.setHeader(HttpHeaders.LOCATION, stored.location());
+            }
+            if (stored.etag() != null) {
+                response.setHeader(HttpHeaders.ETAG, stored.etag());
             }
             if (stored.body() != null) {
                 response.getOutputStream().write(stored.body());

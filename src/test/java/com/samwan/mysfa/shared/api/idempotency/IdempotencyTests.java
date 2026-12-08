@@ -37,30 +37,31 @@ class IdempotencyTests {
 
     @Test
     void retryReplaysTheFirstResponseWithoutRepeatingTheOperation() throws Exception {
-        String name = unique("Coast");
+        String name = unique("COAST");
         String key = UUID.randomUUID().toString();
 
-        MvcResult first = mvc.perform(createRegion(name, key, admin()))
+        MvcResult first = mvc.perform(createIndustry(name, key, admin()))
                 .andExpect(status().isCreated())
                 .andExpect(header().doesNotExist(IdempotencyFilter.REPLAYED_HEADER))
                 .andReturn();
 
-        mvc.perform(createRegion(name, key, admin()))
+        mvc.perform(createIndustry(name, key, admin()))
                 .andExpect(status().isCreated())
                 .andExpect(header().string(IdempotencyFilter.REPLAYED_HEADER, "true"))
                 .andExpect(header().string("Location", first.getResponse().getHeader("Location")))
+                .andExpect(header().string("ETag", first.getResponse().getHeader("ETag")))
                 .andExpect(result -> assertThat(result.getResponse().getContentAsString())
                         .isEqualTo(first.getResponse().getContentAsString()));
 
-        assertThat(regionsNamed(name)).isEqualTo(1);
+        assertThat(industriesWithCode(name)).isEqualTo(1);
     }
 
     @Test
     void reusingAKeyForADifferentRequestIs422() throws Exception {
         String key = UUID.randomUUID().toString();
-        mvc.perform(createRegion(unique("Rift"), key, admin())).andExpect(status().isCreated());
+        mvc.perform(createIndustry(unique("RIFT"), key, admin())).andExpect(status().isCreated());
 
-        mvc.perform(createRegion(unique("Other"), key, admin()))
+        mvc.perform(createIndustry(unique("OTHER"), key, admin()))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.code").value("idempotency-key-reused"));
     }
@@ -68,27 +69,30 @@ class IdempotencyTests {
     @Test
     void keysAreScopedPerCaller() throws Exception {
         String key = UUID.randomUUID().toString();
-        String name = unique("Lake");
-        mvc.perform(createRegion(name, key, admin())).andExpect(status().isCreated());
+        String first = unique("LAKE");
+        String second = unique("LAKE");
+        mvc.perform(createIndustry(first, key, admin())).andExpect(status().isCreated());
 
-        mvc.perform(createRegion(name, key, as("admin-2", Roles.ADMIN)))
+        // Same key, different caller: not a reuse, so the request runs normally.
+        mvc.perform(createIndustry(second, key, as("admin-2", Roles.ADMIN)))
                 .andExpect(status().isCreated())
                 .andExpect(header().doesNotExist(IdempotencyFilter.REPLAYED_HEADER));
 
-        assertThat(regionsNamed(name)).isEqualTo(2);
+        assertThat(industriesWithCode(first) + industriesWithCode(second)).isEqualTo(2);
     }
 
     @Test
     void requestsWithoutAKeyAreNotDeduplicated() throws Exception {
-        String name = unique("Plain");
-        mvc.perform(createRegion(name, null, admin())).andExpect(status().isCreated());
-        mvc.perform(createRegion(name, null, admin())).andExpect(status().isCreated());
-        assertThat(regionsNamed(name)).isEqualTo(2);
+        String name = unique("PLAIN");
+        mvc.perform(createIndustry(name, null, admin())).andExpect(status().isCreated());
+        // Without a key the retry runs again, and is rejected as a duplicate code.
+        mvc.perform(createIndustry(name, null, admin())).andExpect(status().isConflict());
+        assertThat(industriesWithCode(name)).isEqualTo(1);
     }
 
     @Test
     void rejectsOverlongKeys() throws Exception {
-        mvc.perform(createRegion(unique("Long"), "k".repeat(256), admin()))
+        mvc.perform(createIndustry(unique("LONG"), "k".repeat(256), admin()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("malformed-request"));
     }
@@ -96,25 +100,26 @@ class IdempotencyTests {
     @Test
     void unauthenticatedRequestsAreRejectedBeforeAnyKeyIsStored() throws Exception {
         String key = UUID.randomUUID().toString();
-        mvc.perform(post("/regions").header(IdempotencyFilter.HEADER, key)
+        mvc.perform(post("/api/v1/industries").header(IdempotencyFilter.HEADER, key)
                         .contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isUnauthorized());
         assertThat(jdbc.sql("select count(*) from idempotency_keys where idempotency_key = ?")
                 .param(key).query(Long.class).single()).isZero();
     }
 
-    private static MockHttpServletRequestBuilder createRegion(String name, String key, RequestPostProcessor caller) {
-        MockHttpServletRequestBuilder request = post("/regions").with(caller)
+    private static MockHttpServletRequestBuilder createIndustry(String code, String key, RequestPostProcessor caller) {
+        MockHttpServletRequestBuilder request = post("/api/v1/industries").with(caller)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"rName\":\"" + name + "\"}");
+                .content("{\"code\":\"" + code + "\",\"name\":\"Industry " + code + "\"}");
         return key == null ? request : request.header(IdempotencyFilter.HEADER, key);
     }
 
-    private long regionsNamed(String name) {
-        return jdbc.sql("select count(*) from regions where r_name = ?").param(name).query(Long.class).single();
+    private long industriesWithCode(String code) {
+        return jdbc.sql("select count(*) from industries where code = ?").param(code).query(Long.class).single();
     }
 
+    /** A unique, valid code such as {@code COAST_1A2B3C4D}. */
     private static String unique(String prefix) {
-        return prefix + "-" + UUID.randomUUID().toString().substring(0, 8);
+        return prefix + "_" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(java.util.Locale.ROOT);
     }
 }

@@ -18,7 +18,10 @@ class IdempotencyStore {
     record Claim(String caller, String key, String method, String path, String requestHash) {}
 
     record StoredRequest(String requestHash, boolean completed, int status, String contentType, String location,
-                         byte[] body, Instant expiresAt) {}
+                         String etag, byte[] body, Instant expiresAt) {}
+
+    /** The parts of a completed response that a replay reproduces. */
+    record StoredResponse(int status, String contentType, String location, String etag, byte[] body) {}
 
     private final JdbcClient jdbc;
     private final Clock clock;
@@ -51,7 +54,8 @@ class IdempotencyStore {
 
     Optional<StoredRequest> find(String caller, String key) {
         return jdbc.sql("""
-                        select request_hash, state, response_status, response_type, response_location, response_body, expires_at
+                        select request_hash, state, response_status, response_type, response_location, response_etag,
+                               response_body, expires_at
                         from idempotency_keys where caller = :caller and idempotency_key = :key
                         """)
                 .param("caller", caller)
@@ -62,22 +66,24 @@ class IdempotencyStore {
                         rs.getInt("response_status"),
                         rs.getString("response_type"),
                         rs.getString("response_location"),
+                        rs.getString("response_etag"),
                         rs.getBytes("response_body"),
                         rs.getTimestamp("expires_at").toInstant()))
                 .optional();
     }
 
-    void complete(String caller, String key, int status, String contentType, String location, byte[] body) {
+    void complete(String caller, String key, StoredResponse response) {
         jdbc.sql("""
                         update idempotency_keys
                         set state = 'COMPLETED', response_status = :status, response_type = :type,
-                            response_location = :location, response_body = :body
+                            response_location = :location, response_etag = :etag, response_body = :body
                         where caller = :caller and idempotency_key = :key
                         """)
-                .param("status", status)
-                .param("type", contentType)
-                .param("location", location)
-                .param("body", body)
+                .param("status", response.status())
+                .param("type", response.contentType())
+                .param("location", response.location())
+                .param("etag", response.etag())
+                .param("body", response.body())
                 .param("caller", caller)
                 .param("key", key)
                 .update();
