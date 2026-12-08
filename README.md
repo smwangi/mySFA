@@ -71,7 +71,7 @@ Every endpoint needs a JWT access token from the OpenID Connect provider, except
 
 Keycloak only authenticates. Within mySFA, **user groups** grant extra permissions
 (`REFERENCE_DATA_MANAGE`, `USERS_MANAGE`, `NAVIGATION_MANAGE`, `CUSTOMERS_ACCESS_ALL`,
-`CATALOG_MANAGE`) on top of the token's roles, and
+`CATALOG_MANAGE`, `PIPELINE_ACCESS_ALL`, `TARGETS_MANAGE`) on top of the token's roles, and
 an admin can **deactivate** a user, which blocks them even though Keycloak still lets them sign
 in. See [ADR 0010](docs/adr/0010-identity-and-access.md).
 
@@ -178,6 +178,25 @@ with `active: false`. See [ADR 0012](docs/adr/0012-catalog.md).
 Money is always `{"amount": "1500.00", "currency": "KES"}`: the amount is a decimal string, so
 clients never round it through a floating-point number.
 
+### Pipeline
+
+Opportunities, the sales they produce, and targets. Opportunities and sales are scoped like
+accounts (by owner and seller); `PIPELINE_ACCESS_ALL` opens everything. See
+[ADR 0013](docs/adr/0013-pipeline.md).
+
+| Path | What |
+|---|---|
+| `/api/v1/opportunities` | List (`?name=`, `status`, `stageId`, `ownerId`, `accountId`, `productId`, `closingFrom`, `closingTo`), get, open, patch, delete |
+| `POST /api/v1/opportunities/{id}/stage-transitions` | Move to a stage: `{"stageId": "...", "probability": 40, "note": "..."}` with `If-Match` |
+| `GET /api/v1/opportunities/{id}/stage-transitions` | The stage history, oldest first |
+| `/api/v1/sales` | List (`?accountId=`, `productId`, `soldBy`, `opportunityId`, `from`, `to`), get, record, patch, delete |
+| `/api/v1/targets` | Yearly quotas for the company, a country and/or a person; setting them needs `ADMIN` or `TARGETS_MANAGE` |
+| `GET /api/v1/targets/{id}/attainment` | Sales so far against the target, in its currency |
+
+The stage changes only by transition. Winning needs an amount, records the sale automatically
+and is final. Lost deals can be reopened. Reps can't delete opportunities or sales; managers
+and admins can, except won deals and their sales, which are deactivated instead.
+
 ### Identity and access
 
 | Path | Who | What |
@@ -195,11 +214,6 @@ The collections follow the same conventions as reference data: cursor pagination
 permissions you hold yourself. Default groups (`ADMINISTRATORS`, `SALES_MANAGERS`, `SALES_REPS`)
 and a default navigation tree are seeded; add people to groups after they first sign in, or
 when you pre-register them.
-
-### Legacy endpoints
-
-`/opportunities` still uses the old generic CRUD layer (`GET`/`POST`/`PUT`/`DELETE`, numeric
-ids) until the pipeline module replaces it.
 
 ### Other
 

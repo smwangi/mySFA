@@ -18,8 +18,17 @@ public interface ReferenceLookup {
     /** The country a region belongs to, or empty if there is no such region. */
     Optional<UUID> countryOfRegion(UUID regionId);
 
+    /** A sales stage's pipeline semantics, or empty if there is no such stage. */
+    Optional<SalesStageState> salesStage(UUID stageId);
+
     /** @param active false when the item is retired: valid on existing records, not for new ones */
     record ItemState(UUID id, String code, boolean active) {}
+
+    /**
+     * @param outcome     {@code OPEN}, {@code WON} or {@code LOST}
+     * @param probability the default win probability for opportunities that reach the stage
+     */
+    record SalesStageState(UUID id, String code, boolean active, String outcome, int probability, int position) {}
 
     /**
      * Checks a reference that a record is about to point at. A newly set reference must exist and

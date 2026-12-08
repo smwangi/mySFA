@@ -5,12 +5,15 @@ import com.samwan.mysfa.customers.domain.AccountRepository;
 import com.samwan.mysfa.customers.domain.Address;
 import com.samwan.mysfa.customers.domain.ContactRepository;
 import com.samwan.mysfa.identity.StaffDirectory;
+import com.samwan.mysfa.identity.OwnershipScope;
+import com.samwan.mysfa.identity.OwnershipScopes;
 import com.samwan.mysfa.reference.ReferenceList;
 import com.samwan.mysfa.reference.ReferenceLookup;
 import com.samwan.mysfa.shared.domain.BusinessRuleViolation;
 import com.samwan.mysfa.shared.domain.NotFoundException;
 import com.samwan.mysfa.shared.domain.UuidV7;
 import com.samwan.mysfa.shared.persistence.Pages;
+import com.samwan.mysfa.shared.security.Permission;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -20,7 +23,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Accounts, within the caller's {@link CustomerScope} (ADR 0011). */
+/** Accounts, within the caller's {@link OwnershipScope} (ADR 0011). */
 @Service
 @Transactional
 public class AccountService {
@@ -38,11 +41,11 @@ public class AccountService {
 
     private final AccountRepository accounts;
     private final ContactRepository contacts;
-    private final CustomerScopes scopes;
+    private final OwnershipScopes scopes;
     private final StaffDirectory directory;
     private final ReferenceLookup references;
 
-    AccountService(AccountRepository accounts, ContactRepository contacts, CustomerScopes scopes,
+    AccountService(AccountRepository accounts, ContactRepository contacts, OwnershipScopes scopes,
             StaffDirectory directory, ReferenceLookup references) {
         this.accounts = accounts;
         this.contacts = contacts;
@@ -54,7 +57,7 @@ public class AccountService {
     @Transactional(readOnly = true)
     public List<Account> list(AccountFilter f, UUID after, int limit) {
         return Pages.after(accounts, Pages.allOf(
-                scopes.current().accounts(),
+                scopes.current(Permission.CUSTOMERS_ACCESS_ALL).restrict("ownerId"),
                 Pages.equal("active", f.active()),
                 Pages.equal("ownerId", f.ownerId()),
                 Pages.equal("accountTypeId", f.accountTypeId()),
@@ -67,7 +70,7 @@ public class AccountService {
     /** @throws NotFoundException if it does not exist or is outside the caller's scope */
     @Transactional(readOnly = true)
     public Account get(UUID id) {
-        return visible(id, scopes.current());
+        return visible(id, scopes.current(Permission.CUSTOMERS_ACCESS_ALL));
     }
 
     /**
@@ -75,7 +78,7 @@ public class AccountService {
      * profile create unassigned accounts.
      */
     public Account create(AccountDetails details) {
-        CustomerScope scope = scopes.current();
+        OwnershipScope scope = scopes.current(Permission.CUSTOMERS_ACCESS_ALL);
         UUID ownerId = details.ownerId() != null ? details.ownerId() : scope.userId();
         Account account = new Account(UuidV7.next(), details.name(), ownerId);
         checkOwner(scope, ownerId, null);
@@ -85,7 +88,7 @@ public class AccountService {
 
     /** {@code edit} checks the caller's precondition and returns the account's new state. */
     public Account update(UUID id, Function<Account, AccountDetails> edit) {
-        CustomerScope scope = scopes.current();
+        OwnershipScope scope = scopes.current(Permission.CUSTOMERS_ACCESS_ALL);
         Account account = visible(id, scope);
         AccountDetails details = edit.apply(account);
         if (!Objects.equals(details.ownerId(), account.ownerId())) {
@@ -98,13 +101,13 @@ public class AccountService {
 
     /** Soft-deletes the account and its contacts. */
     public void delete(UUID id, Consumer<Account> precondition) {
-        Account account = visible(id, scopes.current());
+        Account account = visible(id, scopes.current(Permission.CUSTOMERS_ACCESS_ALL));
         precondition.accept(account);
         contacts.findAllByAccountId(id).forEach(contacts::delete);
         accounts.delete(account);
     }
 
-    Account visible(UUID id, CustomerScope scope) {
+    Account visible(UUID id, OwnershipScope scope) {
         return accounts.findById(id)
                 .filter(account -> scope.allows(account.ownerId()))
                 .orElseThrow(() -> new NotFoundException("Account", id));
@@ -115,7 +118,7 @@ public class AccountService {
      * themselves, managers can hand them to their team. Only unrestricted callers may leave an
      * account unassigned.
      */
-    private void checkOwner(CustomerScope scope, UUID newOwnerId, UUID currentOwnerId) {
+    private void checkOwner(OwnershipScope scope, UUID newOwnerId, UUID currentOwnerId) {
         if (newOwnerId == null) {
             if (!scope.all()) {
                 throw new AccessDeniedException("Only administrators can leave an account unassigned.");
