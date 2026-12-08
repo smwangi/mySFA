@@ -1,11 +1,12 @@
 # Local dev dependencies: `docker compose up -d`
+# Credentials come from .env (copy .env.example). Compose reads .env automatically.
 services:
   postgres:
     image: postgres:17
     environment:
-      POSTGRES_DB: mysfa
-      POSTGRES_USER: mysfa
-      POSTGRES_PASSWORD: mysfa
+      POSTGRES_DB: ${DB_NAME:-mysfa}
+      POSTGRES_USER: ${DB_USERNAME:?Set DB_USERNAME in .env (see .env.example)}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env (see .env.example)}
     ports:
       - "5432:5432"
     volumes:

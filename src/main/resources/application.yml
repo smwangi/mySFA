@@ -2,10 +2,16 @@ spring:
   application:
     name: mysfa
 
+  # Local secrets live in .env (git-ignored; copy .env.example). Real environment variables
+  # take precedence, so deployments can inject credentials without a file.
+  config:
+    import: optional:file:.env[.properties]
+
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/mysfa}
-    username: ${DB_USERNAME:mysfa}
-    password: ${DB_PASSWORD:mysfa}
+    # No defaults on purpose: credentials must come from .env or the environment.
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
 
   jpa:
     open-in-view: false
