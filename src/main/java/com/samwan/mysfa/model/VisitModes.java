@@ -11,11 +11,15 @@ import java.math.BigInteger;
 import java.util.Date;
 import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SoftDelete;
+import org.hibernate.annotations.SoftDeleteType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -25,6 +29,7 @@ import jakarta.validation.constraints.Size;
  */
 @Entity
 @Table(name = "VISITMODES")
+@SoftDelete(strategy = SoftDeleteType.TIMESTAMP, columnName = "deleted_at")
 @NamedQueries({
     @NamedQuery(name = "VisitModes.findAll", query = "SELECT c FROM VisitModes c where c.isactive = :isactive")
     , @NamedQuery(name = "VisitModes.findByModeId", query = "SELECT c FROM VisitModes c WHERE c.modeId = :modeId")
@@ -38,8 +43,7 @@ public class VisitModes implements Serializable {
     private static final long serialVersionUID = 1L;
     // @Max(value=?)  @Min(value=?)//if you know range of your decimal fields consider using these annotations to enforce field validation
     @Id
-    @Basic(optional = false)
-    @NotNull
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "MODE_ID", nullable = false)
     private Long modeId;
     @Size(max = 150)

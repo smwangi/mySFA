@@ -10,11 +10,15 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SoftDelete;
+import org.hibernate.annotations.SoftDeleteType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -24,12 +28,12 @@ import jakarta.validation.constraints.Size;
  */
 @Entity
 @Table(name = "INDUSTRIES")//, catalog = "", schema = "TANGAZOLETUCRM")
+@SoftDelete(strategy = SoftDeleteType.TIMESTAMP, columnName = "deleted_at")
 @NamedQueries({
     @NamedQuery(name = "Industries.findAll", query = "SELECT c FROM Industries c")
     , @NamedQuery(name = "Industries.findByIndustryId", query = "SELECT c FROM Industries c WHERE c.industryId = :industryId")
     , @NamedQuery(name = "Industries.findByIName", query = "SELECT c FROM Industries c WHERE c.iName = :iName")
     , @NamedQuery(name = "Industries.findByIsactive", query = "SELECT c FROM Industries c WHERE c.isactive = :isactive")
-    , @NamedQuery(name = "Industries.findByIsdeleted", query = "SELECT c FROM Industries c WHERE c.isdeleted = :isdeleted")
     , @NamedQuery(name = "Industries.findByColor", query = "SELECT c FROM Industries c WHERE c.color = :color")
     , @NamedQuery(name = "Industries.findByBgcolor", query = "SELECT c FROM Industries c WHERE c.bgcolor = :bgcolor")})
 public class Industries implements Serializable {
@@ -37,8 +41,7 @@ public class Industries implements Serializable {
     private static final long serialVersionUID = 1L;
     // @Max(value=?)  @Min(value=?)//if you know range of your decimal fields consider using these annotations to enforce field validation
     @Id
-    @Basic(optional = false)
-    @NotNull
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "INDUSTRY_ID", nullable = false)
     private Long industryId;
     @Size(max = 200)
@@ -46,8 +49,6 @@ public class Industries implements Serializable {
     private String iName;
     @Column(name = "ISACTIVE")
     private BigInteger isactive;
-    @Column(name = "ISDELETED")
-    private BigInteger isdeleted;
     @Size(max = 20)
     @Column(name = "COLOR", length = 20)
     private String color;
@@ -85,15 +86,6 @@ public class Industries implements Serializable {
     public void setIsactive(BigInteger isactive) {
         this.isactive = isactive;
     }
-
-    public BigInteger getIsdeleted() {
-        return isdeleted;
-    }
-
-    public void setIsdeleted(BigInteger isdeleted) {
-        this.isdeleted = isdeleted;
-    }
-
     public String getColor() {
         return color;
     }

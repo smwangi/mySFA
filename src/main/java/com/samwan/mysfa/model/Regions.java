@@ -11,11 +11,15 @@ import java.math.BigInteger;
 import java.util.Date;
 import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SoftDelete;
+import org.hibernate.annotations.SoftDeleteType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -25,6 +29,7 @@ import jakarta.validation.constraints.Size;
  */
 @Entity
 @Table(name = "REGIONS")
+@SoftDelete(strategy = SoftDeleteType.TIMESTAMP, columnName = "deleted_at")
 @NamedQueries({
     @NamedQuery(name = "Regions.findAll", query = "SELECT c FROM Regions c")
     , @NamedQuery(name = "Regions.findByRegionId", query = "SELECT c FROM Regions c WHERE c.regionId = :regionId")
@@ -37,8 +42,7 @@ public class Regions implements Serializable {
     private static final long serialVersionUID = 1L;
     // @Max(value=?)  @Min(value=?)//if you know range of your decimal fields consider using these annotations to enforce field validation
     @Id
-    @Basic(optional = false)
-    @NotNull
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "REGION_ID", nullable = false)
     private Long regionId;
     @Size(max = 200)

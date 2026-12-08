@@ -11,11 +11,15 @@ import java.math.BigInteger;
 import java.util.Date;
 import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SoftDelete;
+import org.hibernate.annotations.SoftDeleteType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -25,6 +29,7 @@ import jakarta.validation.constraints.Size;
  */
 @Entity
 @Table(name = "Targets")
+@SoftDelete(strategy = SoftDeleteType.TIMESTAMP, columnName = "deleted_at")
 @NamedQueries({
     @NamedQuery(name = "Targets.findAll", query = "SELECT c FROM Targets c")
     , @NamedQuery(name = "Targets.findByTargetId", query = "SELECT c FROM Targets c WHERE c.targetId = :targetId")
@@ -33,15 +38,13 @@ import jakarta.validation.constraints.Size;
     , @NamedQuery(name = "Targets.findByTAmount", query = "SELECT c FROM Targets c WHERE c.tAmount = :tAmount")
     , @NamedQuery(name = "Targets.findByAddedby", query = "SELECT c FROM Targets c WHERE c.addedby = :addedby")
     , @NamedQuery(name = "Targets.findByDateadded", query = "SELECT c FROM Targets c WHERE c.dateadded = :dateadded")
-    , @NamedQuery(name = "Targets.findByIsactive", query = "SELECT c FROM Targets c WHERE c.isactive = :isactive")
-    , @NamedQuery(name = "Targets.findByIsdeleted", query = "SELECT c FROM Targets c WHERE c.isdeleted = :isdeleted")})
+    , @NamedQuery(name = "Targets.findByIsactive", query = "SELECT c FROM Targets c WHERE c.isactive = :isactive")})
 public class Targets implements Serializable {
 
     private static final long serialVersionUID = 1L;
     // @Max(value=?)  @Min(value=?)//if you know range of your decimal fields consider using these annotations to enforce field validation
     @Id
-    @Basic(optional = false)
-    @NotNull
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "TARGET_ID", nullable = false)
     private Long targetId;
     @Column(name = "COUNTRY_ID_FK")
@@ -57,8 +60,6 @@ public class Targets implements Serializable {
     private Date dateadded;
     @Column(name = "ISACTIVE")
     private BigInteger isactive;
-    @Column(name = "ISDELETED")
-    private BigInteger isdeleted;
 
     public Targets() {
     }
@@ -122,15 +123,6 @@ public class Targets implements Serializable {
     public void setIsactive(BigInteger isactive) {
         this.isactive = isactive;
     }
-
-    public BigInteger getIsdeleted() {
-        return isdeleted;
-    }
-
-    public void setIsdeleted(BigInteger isdeleted) {
-        this.isdeleted = isdeleted;
-    }
-
     @Override
     public int hashCode() {
         int hash = 0;

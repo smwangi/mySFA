@@ -21,6 +21,11 @@ spring:
       ddl-auto: validate
     show-sql: false
 
+  mvc:
+    # Errors (404, validation failures, ...) are returned as RFC 9457 problem+json.
+    problemdetails:
+      enabled: true
+
   servlet:
     multipart:
       max-file-size: 1MB

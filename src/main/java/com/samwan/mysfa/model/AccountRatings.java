@@ -10,11 +10,15 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SoftDelete;
+import org.hibernate.annotations.SoftDeleteType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -24,19 +28,18 @@ import jakarta.validation.constraints.Size;
  */
 @Entity(name = "AccountRatings")
 @Table(name = "AccountRatings")
+@SoftDelete(strategy = SoftDeleteType.TIMESTAMP, columnName = "deleted_at")
 @NamedQueries({
     @NamedQuery(name = "AccountRatings.findAll", query = "SELECT c FROM AccountRatings c")
     , @NamedQuery(name = "AccountRatings.findByRatingId", query = "SELECT c FROM AccountRatings c WHERE c.ratingId = :ratingId")
     , @NamedQuery(name = "AccountRatings.findByRName", query = "SELECT c FROM AccountRatings c WHERE c.rName = :rName")
-    , @NamedQuery(name = "AccountRatings.findByIsactive", query = "SELECT c FROM AccountRatings c WHERE c.isactive = :isactive")
-    , @NamedQuery(name = "AccountRatings.findByIsdeleted", query = "SELECT c FROM AccountRatings c WHERE c.isdeleted = :isdeleted")})
+    , @NamedQuery(name = "AccountRatings.findByIsactive", query = "SELECT c FROM AccountRatings c WHERE c.isactive = :isactive")})
 public class AccountRatings implements Serializable {
 
     private static final long serialVersionUID = 1L;
     // @Max(value=?)  @Min(value=?)//if you know range of your decimal fields consider using these annotations to enforce field validation
     @Id
-    @Basic(optional = false)
-    @NotNull
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "RATING_ID", nullable = false)
     private Long ratingId;
     @Size(max = 20)
@@ -44,8 +47,6 @@ public class AccountRatings implements Serializable {
     private String rName;
     @Column(name = "ISACTIVE")
     private BigInteger isactive;
-    @Column(name = "ISDELETED")
-    private BigInteger isdeleted;
 
     public AccountRatings() {
     }
@@ -77,15 +78,6 @@ public class AccountRatings implements Serializable {
     public void setIsactive(BigInteger isactive) {
         this.isactive = isactive;
     }
-
-    public BigInteger getIsdeleted() {
-        return isdeleted;
-    }
-
-    public void setIsdeleted(BigInteger isdeleted) {
-        this.isdeleted = isdeleted;
-    }
-
     @Override
     public int hashCode() {
         int hash = 0;

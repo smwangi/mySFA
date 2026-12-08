@@ -11,11 +11,15 @@ import java.math.BigInteger;
 import java.util.Date;
 import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SoftDelete;
+import org.hibernate.annotations.SoftDeleteType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -25,6 +29,7 @@ import jakarta.validation.constraints.Size;
  */
 @Entity
 @Table(name = "Users")
+@SoftDelete(strategy = SoftDeleteType.TIMESTAMP, columnName = "deleted_at")
 @NamedQueries({
     @NamedQuery(name = "Users.findAll", query = "SELECT c FROM Users c")
     , @NamedQuery(name = "Users.findByUserId", query = "SELECT c FROM Users c WHERE c.userId = :userId")
@@ -44,7 +49,6 @@ import jakarta.validation.constraints.Size;
     , @NamedQuery(name = "Users.findByDatemodified", query = "SELECT c FROM Users c WHERE c.datemodified = :datemodified")
     , @NamedQuery(name = "Users.findByLastlogin", query = "SELECT c FROM Users c WHERE c.lastlogin = :lastlogin")
     , @NamedQuery(name = "Users.findByIsactive", query = "SELECT c FROM Users c WHERE c.isactive = :isactive")
-    , @NamedQuery(name = "Users.findByIsdeleted", query = "SELECT c FROM Users c WHERE c.isdeleted = :isdeleted")
     , @NamedQuery(name = "Users.findByGender", query = "SELECT c FROM Users c WHERE c.gender = :gender")
     , @NamedQuery(name = "Users.findByDepartmentIdFk", query = "SELECT c FROM Users c WHERE c.departmentIdFk = :departmentIdFk")
     , @NamedQuery(name = "Users.findByEmpnumber", query = "SELECT c FROM Users c WHERE c.empnumber = :empnumber")
@@ -55,8 +59,7 @@ public class Users implements Serializable {
     private static final long serialVersionUID = 1L;
     // @Max(value=?)  @Min(value=?)//if you know range of your decimal fields consider using these annotations to enforce field validation
     @Id
-    @Basic(optional = false)
-    @NotNull
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "USER_ID", nullable = false)
     private Long userId;
     @Basic(optional = false)
@@ -111,8 +114,6 @@ public class Users implements Serializable {
     private Date lastlogin;
     @Column(name = "ISACTIVE")
     private BigInteger isactive;
-    @Column(name = "ISDELETED")
-    private BigInteger isdeleted;
     @Size(max = 20)
     @Column(name = "GENDER", length = 20)
     private String gender;
@@ -279,15 +280,6 @@ public class Users implements Serializable {
     public void setIsactive(BigInteger isactive) {
         this.isactive = isactive;
     }
-
-    public BigInteger getIsdeleted() {
-        return isdeleted;
-    }
-
-    public void setIsdeleted(BigInteger isdeleted) {
-        this.isdeleted = isdeleted;
-    }
-
     public String getGender() {
         return gender;
     }

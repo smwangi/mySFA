@@ -58,7 +58,35 @@ change. Never edit a migration that has already run.
 
 ## Endpoints
 
-- `GET /visit-mode?active=true` lists visit modes
+### Reference data (CRUD)
+
+Every resource below supports the same five operations:
+
+| Method | Path              | Result                                                           |
+|--------|-------------------|------------------------------------------------------------------|
+| `GET`  | `/{resource}`     | All rows. Add `?active=true` or `?active=false` to filter.       |
+| `GET`  | `/{resource}/{id}`| One row, or 404                                                  |
+| `POST` | `/{resource}`     | Creates a row; the database assigns the id. 201 with `Location`. |
+| `PUT`  | `/{resource}/{id}`| Replaces the row (send the full object), or 404                  |
+| `DELETE` | `/{resource}/{id}`| Soft delete, 204. 404 if missing or already deleted.           |
+
+Deletes are soft: the row stays in the database with `deleted_at` set and is hidden from every
+read. There is no API to undelete yet; restore a row by clearing `deleted_at` in the database.
+
+Resources: `account-types`, `activity-types`, `countries`, `industries`, `lead-sources`,
+`opportunities`, `product-categories`, `regions`, `roles`, `sales-stages`, `system-menus`,
+`system-modules`, `visit-modes`.
+
+Errors use `application/problem+json`. A validation failure lists each invalid field:
+
+```json
+{"status": 400, "detail": "Validation failed", "errors": {"cName": "must not be null"}}
+```
+
+Users are deliberately not exposed yet: they hold password hashes and need their own endpoints.
+
+### Other
+
 - `POST /ai/ask` with body `{"question": "..."}` asks the AI assistant
 - `GET /actuator/health` returns the health check
 
