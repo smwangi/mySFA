@@ -13,6 +13,7 @@ import com.samwan.mysfa.shared.api.ETags;
 import com.samwan.mysfa.shared.api.JsonMergePatch;
 import com.samwan.mysfa.shared.api.MergePatcher;
 import com.samwan.mysfa.shared.api.PageQuery;
+import com.samwan.mysfa.shared.api.Responses;
 import com.samwan.mysfa.shared.domain.UuidV7;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;

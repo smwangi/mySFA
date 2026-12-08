@@ -21,8 +21,8 @@ human-readable and may change.
 |---|---|---|---|
 | `malformed-request` | 400 | Body is not valid JSON, has an unknown property, or a parameter is invalid (e.g. a bad cursor) | |
 | `validation-failed` | 400 | One or more fields break a constraint | `errors`: field → message |
-| `unauthenticated` | 401 | Missing, expired or invalid access token (also sends `WWW-Authenticate`) | |
-| `forbidden` | 403 | The caller's role does not allow the operation | |
+| `unauthenticated` | 401 | Missing, expired or invalid access token, or the user's mySFA account is deactivated (also sends `WWW-Authenticate`) | |
+| `forbidden` | 403 | The caller's roles and group permissions do not allow the operation | |
 | `not-found` | 404 | No such resource, or it is outside the caller's data scope | |
 | `method-not-allowed` | 405 | HTTP method not supported on this path | |
 | `unsupported-media-type` | 415 | Wrong `Content-Type` | |

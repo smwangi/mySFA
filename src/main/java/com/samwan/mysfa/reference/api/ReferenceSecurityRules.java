@@ -2,13 +2,17 @@ package com.samwan.mysfa.reference.api;
 
 import static org.springframework.http.HttpMethod.GET;
 
+import com.samwan.mysfa.shared.security.Permission;
 import com.samwan.mysfa.shared.security.RequestAuthorizationRules;
 import com.samwan.mysfa.shared.security.Roles;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.stereotype.Component;
 
-/** Reference data is readable by every role, human or machine, and changeable only by ADMIN. */
+/**
+ * Reference data is readable by every role, human or machine. Changing it needs the ADMIN role or
+ * the {@link Permission#REFERENCE_DATA_MANAGE} permission from a user group.
+ */
 @Component
 public class ReferenceSecurityRules implements RequestAuthorizationRules {
 
@@ -31,6 +35,6 @@ public class ReferenceSecurityRules implements RequestAuthorizationRules {
     public void apply(AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry requests) {
         requests
                 .requestMatchers(GET, PATHS).hasAnyRole(Roles.ALL)
-                .requestMatchers(PATHS).hasRole(Roles.ADMIN);
+                .requestMatchers(PATHS).hasAnyAuthority("ROLE_" + Roles.ADMIN, Permission.REFERENCE_DATA_MANAGE.authority());
     }
 }

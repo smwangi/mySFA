@@ -25,6 +25,9 @@ import com.samwan.mysfa.reference.domain.SalesStage;
 import com.samwan.mysfa.reference.domain.SalesStageRepository;
 import com.samwan.mysfa.reference.domain.VisitMode;
 import com.samwan.mysfa.reference.domain.VisitModeRepository;
+import com.samwan.mysfa.reference.ReferenceList;
+import com.samwan.mysfa.reference.ReferenceLookup;
+import java.util.Map;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -95,5 +98,27 @@ class ReferenceDataServices {
     @Bean
     RegionService regions(RegionRepository repository, ReferenceItemService<Country> countries) {
         return new RegionService(repository, countries);
+    }
+
+    @Bean
+    ReferenceLookup referenceLookup(AccountRatingRepository accountRatings, AccountTypeRepository accountTypes,
+            ActivityTypeRepository activityTypes, ContactTypeRepository contactTypes, CountryRepository countries,
+            DepartmentRepository departments, IndustryRepository industries, LeadSourceRepository leadSources,
+            OpportunityTypeRepository opportunityTypes, ProductCategoryRepository productCategories,
+            RegionRepository regions, SalesStageRepository salesStages, VisitModeRepository visitModes) {
+        return new ReferenceLookupService(Map.ofEntries(
+                Map.entry(ReferenceList.ACCOUNT_RATINGS, accountRatings),
+                Map.entry(ReferenceList.ACCOUNT_TYPES, accountTypes),
+                Map.entry(ReferenceList.ACTIVITY_TYPES, activityTypes),
+                Map.entry(ReferenceList.CONTACT_TYPES, contactTypes),
+                Map.entry(ReferenceList.COUNTRIES, countries),
+                Map.entry(ReferenceList.DEPARTMENTS, departments),
+                Map.entry(ReferenceList.INDUSTRIES, industries),
+                Map.entry(ReferenceList.LEAD_SOURCES, leadSources),
+                Map.entry(ReferenceList.OPPORTUNITY_TYPES, opportunityTypes),
+                Map.entry(ReferenceList.PRODUCT_CATEGORIES, productCategories),
+                Map.entry(ReferenceList.REGIONS, regions),
+                Map.entry(ReferenceList.SALES_STAGES, salesStages),
+                Map.entry(ReferenceList.VISIT_MODES, visitModes)), regions);
     }
 }

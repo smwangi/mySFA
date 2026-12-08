@@ -1,6 +1,6 @@
 # 3. Authentication through an external identity provider
 
-- Status: Accepted
+- Status: Accepted; amended by [ADR 0010](0010-identity-and-access.md) (groups and permissions in mySFA)
 - Date: 2026-12-08
 
 ## Context
