@@ -44,7 +44,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
-    ProblemDetail concurrentModification(ObjectOptimisticLockingFailureException e) {
+    ProblemDetail concurrentModification() {
         return ProblemType.PRECONDITION_FAILED.problem(
                 "The resource was changed by someone else. Fetch it again and retry.");
     }
