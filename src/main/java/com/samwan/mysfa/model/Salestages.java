@@ -9,6 +9,8 @@ import java.io.Serializable;
 import java.math.BigInteger;
 import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
@@ -34,8 +36,7 @@ public class Salestages implements Serializable {
     private static final long serialVersionUID = 1L;
     // @Max(value=?)  @Min(value=?)//if you know range of your decimal fields consider using these annotations to enforce field validation
     @Id
-    @Basic(optional = false)
-    @NotNull
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "STAGE_ID", nullable = false)
     private Long stageId;
     @Size(max = 45)
