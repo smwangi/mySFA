@@ -11,7 +11,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * Exercises the generic service layer against an in-memory H2 database, covering both kinds of
@@ -35,6 +37,12 @@ class AbstractBaseServiceTest {
 
     @Autowired
     AccountTypeService accountTypeService;
+
+    @Autowired
+    TestEntityManager entityManager;
+
+    @Autowired
+    JdbcTemplate jdbc;
 
     Long walkInId;
     Long plannedId;
@@ -102,6 +110,38 @@ class AbstractBaseServiceTest {
         assertThat(visitModeService.fetchAll(null)).hasSize(3);
     }
 
+    @Test
+    void deleteHidesRowFromEveryRead() {
+        assertThat(visitModeService.delete(walkInId)).isTrue();
+
+        assertThat(visitModeService.fetchOne(walkInId)).isNull();
+        assertThat(visitModeService.fetchAll(null)).extracting(VisitModes::getModeId).containsExactlyInAnyOrder(plannedId, retiredId);
+        assertThat(visitModeService.fetchAll(true)).extracting(VisitModes::getModeId).containsExactly(plannedId);
+        assertThat(visitModeService.replace(walkInId, visitMode("Back again", true))).isEmpty();
+        assertThat(visitModeService.delete(walkInId)).as("deleting twice").isFalse();
+    }
+
+    @Test
+    void deleteKeepsRowWithDeletedAtTimestamp() {
+        visitModeService.delete(walkInId);
+        entityManager.flush();
+
+        Integer rows = jdbc.queryForObject(
+                "select count(*) from visitmodes where mode_id = ? and deleted_at is not null", Integer.class, walkInId);
+        assertThat(rows).isEqualTo(1);
+    }
+
+    @Test
+    void deleteWorksForLegacyNumericEntities() {
+        assertThat(accountTypeService.delete(oldId)).isTrue();
+        assertThat(accountTypeService.fetchAll(null)).extracting(AccountTypes::getAccountTypeId).containsExactlyInAnyOrder(customerId, prospectId);
+    }
+
+    @Test
+    void deleteReturnsFalseWhenIdDoesNotExist() {
+        assertThat(visitModeService.delete(-1L)).isFalse();
+    }
+
     private static VisitModes visitMode(String name, boolean active) {
         VisitModes mode = new VisitModes();
         mode.setName(name);
@@ -113,7 +153,6 @@ class AbstractBaseServiceTest {
         AccountTypes accountType = new AccountTypes();
         accountType.setAType(type);
         accountType.setIsactive(active);
-        accountType.setIsdeleted(BigInteger.ZERO);
         return accountType;
     }
 }

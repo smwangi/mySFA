@@ -18,6 +18,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SoftDelete;
+import org.hibernate.annotations.SoftDeleteType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -27,6 +29,7 @@ import jakarta.validation.constraints.Size;
  */
 @Entity
 @Table(name = "ACTIVITY_TYPES")//, catalog = "", schema = "TANGAZOLETUCRM")
+@SoftDelete(strategy = SoftDeleteType.TIMESTAMP, columnName = "deleted_at")
 @NamedQueries({
     @NamedQuery(name = "ActivityTypes.findAll", query = "SELECT c FROM ActivityTypes c")
     , @NamedQuery(name = "ActivityTypes.findByTypeId", query = "SELECT c FROM ActivityTypes c WHERE c.typeId = :typeId")

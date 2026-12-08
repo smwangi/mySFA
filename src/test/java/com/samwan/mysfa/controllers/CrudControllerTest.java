@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -118,6 +119,24 @@ class CrudControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Ghost\"}"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void deleteReturns204() throws Exception {
+        when(service.delete(1L)).thenReturn(true);
+
+        mvc.perform(delete("/visit-modes/1"))
+                .andExpect(status().isNoContent());
+        verify(service).delete(1L);
+    }
+
+    @Test
+    void deleteMissingOrAlreadyDeletedRowIs404() throws Exception {
+        when(service.delete(42L)).thenReturn(false);
+
+        mvc.perform(delete("/visit-modes/42"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("No record with id 42"));
     }
 
     private static VisitModes mode(Long id, String name) {

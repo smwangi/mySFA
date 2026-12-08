@@ -33,4 +33,12 @@ public interface BaseService<T> {
      * @return the saved entity, or empty if no row has that id
      */
     Optional<T> replace(Long id, T entity);
+
+    /**
+     * Soft-deletes the row: it stays in the database with {@code deleted_at} set and disappears
+     * from every read.
+     *
+     * @return false if no live row has that id (missing or already deleted)
+     */
+    boolean delete(Long id);
 }

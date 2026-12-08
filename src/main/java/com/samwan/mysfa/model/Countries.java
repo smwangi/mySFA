@@ -17,6 +17,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SoftDelete;
+import org.hibernate.annotations.SoftDeleteType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -26,12 +28,12 @@ import jakarta.validation.constraints.Size;
  */
 @Entity
 @Table(name = "COUNTRIES")//, catalog = "", schema = "TANGAZOLETUCRM")
+@SoftDelete(strategy = SoftDeleteType.TIMESTAMP, columnName = "deleted_at")
 @NamedQueries({
     @NamedQuery(name = "Countries.findAll", query = "SELECT c FROM Countries c")
     , @NamedQuery(name = "Countries.findByCountryId", query = "SELECT c FROM Countries c WHERE c.countryId = :countryId")
     , @NamedQuery(name = "Countries.findByCName", query = "SELECT c FROM Countries c WHERE c.cName = :cName")
     , @NamedQuery(name = "Countries.findByIsactive", query = "SELECT c FROM Countries c WHERE c.isactive = :isactive")
-    , @NamedQuery(name = "Countries.findByIsdeleted", query = "SELECT c FROM Countries c WHERE c.isdeleted = :isdeleted")
     , @NamedQuery(name = "Countries.findByIso2", query = "SELECT c FROM Countries c WHERE c.iso2 = :iso2")
     , @NamedQuery(name = "Countries.findByIso3", query = "SELECT c FROM Countries c WHERE c.iso3 = :iso3")})
 public class Countries implements Serializable {
@@ -51,10 +53,6 @@ public class Countries implements Serializable {
     @NotNull
     @Column(name = "ISACTIVE", nullable = false)
     private BigInteger isactive;
-    @Basic(optional = false)
-    @NotNull
-    @Column(name = "ISDELETED", nullable = false)
-    private BigInteger isdeleted;
     @Size(max = 20)
     @Column(name = "ISO2", length = 20)
     private String iso2;
@@ -69,11 +67,10 @@ public class Countries implements Serializable {
         this.countryId = countryId;
     }
 
-    public Countries(Long countryId, String cName, BigInteger isactive, BigInteger isdeleted) {
+    public Countries(Long countryId, String cName, BigInteger isactive) {
         this.countryId = countryId;
         this.cName = cName;
         this.isactive = isactive;
-        this.isdeleted = isdeleted;
     }
 
     public Long getCountryId() {
@@ -99,15 +96,6 @@ public class Countries implements Serializable {
     public void setIsactive(BigInteger isactive) {
         this.isactive = isactive;
     }
-
-    public BigInteger getIsdeleted() {
-        return isdeleted;
-    }
-
-    public void setIsdeleted(BigInteger isdeleted) {
-        this.isdeleted = isdeleted;
-    }
-
     public String getIso2() {
         return iso2;
     }

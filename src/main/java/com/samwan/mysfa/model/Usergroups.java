@@ -17,6 +17,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SoftDelete;
+import org.hibernate.annotations.SoftDeleteType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -26,12 +28,12 @@ import jakarta.validation.constraints.Size;
  */
 @Entity
 @Table(name = "USERGROUPS")//, catalog = "", schema = "TANGAZOLETUCRM")
+@SoftDelete(strategy = SoftDeleteType.TIMESTAMP, columnName = "deleted_at")
 @NamedQueries({
     @NamedQuery(name = "Usergroups.findAll", query = "SELECT c FROM Usergroups c")
     , @NamedQuery(name = "Usergroups.findByGroupId", query = "SELECT c FROM Usergroups c WHERE c.groupId = :groupId")
     , @NamedQuery(name = "Usergroups.findByGName", query = "SELECT c FROM Usergroups c WHERE c.gName = :gName")
     , @NamedQuery(name = "Usergroups.findByIsactive", query = "SELECT c FROM Usergroups c WHERE c.isactive = :isactive")
-    , @NamedQuery(name = "Usergroups.findByIsdeleted", query = "SELECT c FROM Usergroups c WHERE c.isdeleted = :isdeleted")
     , @NamedQuery(name = "Usergroups.findByCountryIdFk", query = "SELECT c FROM Usergroups c WHERE c.countryIdFk = :countryIdFk")})
 public class Usergroups implements Serializable {
 
@@ -48,8 +50,6 @@ public class Usergroups implements Serializable {
     private String gName;
     @Column(name = "ISACTIVE")
     private BigInteger isactive;
-    @Column(name = "ISDELETED")
-    private BigInteger isdeleted;
     @Column(name = "COUNTRY_ID_FK")
     private BigInteger countryIdFk;
 
@@ -88,15 +88,6 @@ public class Usergroups implements Serializable {
     public void setIsactive(BigInteger isactive) {
         this.isactive = isactive;
     }
-
-    public BigInteger getIsdeleted() {
-        return isdeleted;
-    }
-
-    public void setIsdeleted(BigInteger isdeleted) {
-        this.isdeleted = isdeleted;
-    }
-
     public BigInteger getCountryIdFk() {
         return countryIdFk;
     }

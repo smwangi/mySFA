@@ -17,6 +17,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SoftDelete;
+import org.hibernate.annotations.SoftDeleteType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -26,12 +28,12 @@ import jakarta.validation.constraints.Size;
  */
 @Entity
 @Table(name = "OpportunityTypes")//, catalog = "", schema = "TANGAZOLETUCRM")
+@SoftDelete(strategy = SoftDeleteType.TIMESTAMP, columnName = "deleted_at")
 @NamedQueries({
     @NamedQuery(name = "OpportunityTypes.findAll", query = "SELECT c FROM OpportunityTypes c")
     , @NamedQuery(name = "OpportunityTypes.findByTypeId", query = "SELECT c FROM OpportunityTypes c WHERE c.typeId = :typeId")
     , @NamedQuery(name = "OpportunityTypes.findByType", query = "SELECT c FROM OpportunityTypes c WHERE c.type = :type")
-    , @NamedQuery(name = "OpportunityTypes.findByIsactive", query = "SELECT c FROM OpportunityTypes c WHERE c.isactive = :isactive")
-    , @NamedQuery(name = "OpportunityTypes.findByIsdeleted", query = "SELECT c FROM OpportunityTypes c WHERE c.isdeleted = :isdeleted")})
+    , @NamedQuery(name = "OpportunityTypes.findByIsactive", query = "SELECT c FROM OpportunityTypes c WHERE c.isactive = :isactive")})
 public class OpportunityTypes implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -45,8 +47,6 @@ public class OpportunityTypes implements Serializable {
     private String type;
     @Column(name = "ISACTIVE")
     private BigInteger isactive;
-    @Column(name = "ISDELETED")
-    private BigInteger isdeleted;
 
     public OpportunityTypes() {
     }
@@ -78,15 +78,6 @@ public class OpportunityTypes implements Serializable {
     public void setIsactive(BigInteger isactive) {
         this.isactive = isactive;
     }
-
-    public BigInteger getIsdeleted() {
-        return isdeleted;
-    }
-
-    public void setIsdeleted(BigInteger isdeleted) {
-        this.isdeleted = isdeleted;
-    }
-
     @Override
     public int hashCode() {
         int hash = 0;

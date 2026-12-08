@@ -16,6 +16,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SoftDelete;
+import org.hibernate.annotations.SoftDeleteType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -25,6 +27,7 @@ import jakarta.validation.constraints.Size;
  */
 @Entity
 @Table(name = "SYSTEM_MENUS")
+@SoftDelete(strategy = SoftDeleteType.TIMESTAMP, columnName = "deleted_at")
 @NamedQueries({
     @NamedQuery(name = "SystemMenus.findAll", query = "SELECT c FROM SystemMenus c")
     , @NamedQuery(name = "SystemMenus.findByMenuId", query = "SELECT c FROM SystemMenus c WHERE c.menuId = :menuId")
@@ -33,7 +36,6 @@ import jakarta.validation.constraints.Size;
     , @NamedQuery(name = "SystemMenus.findByMUrl", query = "SELECT c FROM SystemMenus c WHERE c.mUrl = :mUrl")
     , @NamedQuery(name = "SystemMenus.findByMGroupAccess", query = "SELECT c FROM SystemMenus c WHERE c.mGroupAccess = :mGroupAccess")
     , @NamedQuery(name = "SystemMenus.findByIsactive", query = "SELECT c FROM SystemMenus c WHERE c.isactive = :isactive")
-    , @NamedQuery(name = "SystemMenus.findByIsdeleted", query = "SELECT c FROM SystemMenus c WHERE c.isdeleted = :isdeleted")
     , @NamedQuery(name = "SystemMenus.findByMActive", query = "SELECT c FROM SystemMenus c WHERE c.mActive = :mActive")})
 public class SystemMenus implements Serializable {
 
@@ -66,10 +68,6 @@ public class SystemMenus implements Serializable {
     @NotNull
     @Column(name = "ISACTIVE", nullable = false)
     private BigInteger isactive;
-    @Basic(optional = false)
-    @NotNull
-    @Column(name = "ISDELETED", nullable = false)
-    private BigInteger isdeleted;
     @Size(max = 255)
     @Column(name = "M_ACTIVE", length = 255)
     private String mActive;
@@ -81,14 +79,13 @@ public class SystemMenus implements Serializable {
         this.menuId = menuId;
     }
 
-    public SystemMenus(Long menuId, BigInteger moduleIdFk, String mName, String mUrl, String mGroupAccess, BigInteger isactive, BigInteger isdeleted) {
+    public SystemMenus(Long menuId, BigInteger moduleIdFk, String mName, String mUrl, String mGroupAccess, BigInteger isactive) {
         this.menuId = menuId;
         this.moduleIdFk = moduleIdFk;
         this.mName = mName;
         this.mUrl = mUrl;
         this.mGroupAccess = mGroupAccess;
         this.isactive = isactive;
-        this.isdeleted = isdeleted;
     }
 
     public Long getMenuId() {
@@ -138,15 +135,6 @@ public class SystemMenus implements Serializable {
     public void setIsactive(BigInteger isactive) {
         this.isactive = isactive;
     }
-
-    public BigInteger getIsdeleted() {
-        return isdeleted;
-    }
-
-    public void setIsdeleted(BigInteger isdeleted) {
-        this.isdeleted = isdeleted;
-    }
-
     public String getMActive() {
         return mActive;
     }
