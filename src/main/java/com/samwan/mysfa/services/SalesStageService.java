@@ -11,6 +11,6 @@ import com.samwan.mysfa.model.Salestages;
  *
  * @author smwangi
  */
-public interface SalesStageService extends BaseService<Salestages, Long>{
+public interface SalesStageService extends BaseService<Salestages>{
     
 }

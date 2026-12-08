@@ -8,18 +8,15 @@ package com.samwan.mysfa.model;
 import java.io.Serializable;
 import java.math.BigInteger;
 import java.util.Date;
-import javax.persistence.Basic;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.persistence.Basic;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.NamedQueries;
+import jakarta.persistence.NamedQuery;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 /**
  *
@@ -27,7 +24,6 @@ import javax.xml.bind.annotation.XmlRootElement;
  */
 @Entity
 @Table(name = "AUDIT_TRAIL")//, catalog = "", schema = "TANGAZOLETUCRM")
-@XmlRootElement
 @NamedQueries({
     @NamedQuery(name = "AuditTrail.findAll", query = "SELECT c FROM AuditTrail c")
     , @NamedQuery(name = "AuditTrail.findById", query = "SELECT c FROM AuditTrail c WHERE c.id = :id")
@@ -44,7 +40,7 @@ public class AuditTrail implements Serializable {
     @Id
     @Basic(optional = false)
     @NotNull
-    @Column(name = "ID", nullable = false, precision = 0, scale = -127)
+    @Column(name = "ID", nullable = false)
     private Long id;
     @Size(max = 20)
     @Column(name = "TYPE", length = 20)
@@ -58,7 +54,6 @@ public class AuditTrail implements Serializable {
     @Column(name = "HOST_IP", length = 45)
     private String hostIp;
     @Column(name = "LOG_DATE")
-    @Temporal(TemporalType.TIMESTAMP)
     private Date logDate;
     @Column(name = "TRX_ID")
     private BigInteger trxId;
@@ -148,7 +143,7 @@ public class AuditTrail implements Serializable {
 
     @Override
     public String toString() {
-        return "com.samwan.my_sfa.model.AuditTrail[ id=" + id + " ]";
+        return "com.samwan.mysfa.model.AuditTrail[ id=" + id + " ]";
     }
     
 }

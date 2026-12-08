@@ -8,19 +8,15 @@ package com.samwan.mysfa.model;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
-import javax.persistence.Basic;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.Lob;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.persistence.Basic;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.NamedQueries;
+import jakarta.persistence.NamedQuery;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 /**
  *
@@ -28,7 +24,6 @@ import javax.xml.bind.annotation.XmlRootElement;
  */
 @Entity
 @Table(name = "EMAIL_LOGS")
-@XmlRootElement
 @NamedQueries({
     @NamedQuery(name = "EmailLogs.findAll", query = "SELECT c FROM EmailLogs c")
     , @NamedQuery(name = "EmailLogs.findByLogId", query = "SELECT c FROM EmailLogs c WHERE c.logId = :logId")
@@ -43,22 +38,19 @@ public class EmailLogs implements Serializable {
     @Id
     @Basic(optional = false)
     @NotNull
-    @Column(name = "LOG_ID", nullable = false, precision = 0, scale = -127)
+    @Column(name = "LOG_ID", nullable = false)
     private Long logId;
-    @Lob
-    @Column(name = "RECIPIENT")
+    @Column(name = "RECIPIENT", columnDefinition = "text")
     private String recipient;
     @Size(max = 400)
     @Column(name = "SUBJECT", length = 400)
     private String subject;
-    @Lob
-    @Column(name = "CONTENT")
+    @Column(name = "CONTENT", columnDefinition = "text")
     private String content;
     @Size(max = 200)
     @Column(name = "RESPONSE_TEXT", length = 200)
     private String responseText;
     @Column(name = "DATEADDED")
-    @Temporal(TemporalType.TIMESTAMP)
     private Date dateadded;
     @Size(max = 20)
     @Column(name = "RESPONSE_CODE", length = 20)
@@ -149,7 +141,7 @@ public class EmailLogs implements Serializable {
 
     @Override
     public String toString() {
-        return "com.samwan.my_sfa.model.EmailLogs[ logId=" + logId + " ]";
+        return "com.samwan.mysfa.model.EmailLogs[ logId=" + logId + " ]";
     }
     
 }

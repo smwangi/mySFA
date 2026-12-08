@@ -11,6 +11,6 @@ import com.samwan.mysfa.model.Users;
  *
  * @author smwangi
  */
-public interface UserService extends BaseService<Users, Long> {
+public interface UserService extends BaseService<Users> {
     
 }

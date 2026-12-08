@@ -11,6 +11,6 @@ import com.samwan.mysfa.model.SystemMenus;
  *
  * @author smwangi
  */
-public interface SystemMenuService extends BaseService<SystemMenus, Long>{
+public interface SystemMenuService extends BaseService<SystemMenus>{
     
 }

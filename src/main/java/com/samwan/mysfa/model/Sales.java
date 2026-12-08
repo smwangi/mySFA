@@ -9,19 +9,15 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Date;
-import javax.persistence.Basic;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.Lob;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.persistence.Basic;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.NamedQueries;
+import jakarta.persistence.NamedQuery;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 /**
  *
@@ -29,7 +25,6 @@ import javax.xml.bind.annotation.XmlRootElement;
  */
 @Entity
 @Table(name = "SALES")//, catalog = "", schema = "TANGAZOLETUCRM")
-@XmlRootElement
 @NamedQueries({
     @NamedQuery(name = "Sales.findAll", query = "SELECT c FROM Sales c")
     , @NamedQuery(name = "Sales.findBySaleId", query = "SELECT c FROM Sales c WHERE c.saleId = :saleId")
@@ -49,7 +44,7 @@ public class Sales implements Serializable {
     @Id
     @Basic(optional = false)
     @NotNull
-    @Column(name = "SALE_ID", nullable = false, precision = 0, scale = -127)
+    @Column(name = "SALE_ID", nullable = false)
     private Long saleId;
     @Column(name = "ACCOUNT_ID")
     private BigInteger accountId;
@@ -59,17 +54,14 @@ public class Sales implements Serializable {
     @Column(name = "S_AMOUNT", length = 20)
     private String sAmount;
     @Column(name = "S_DATE")
-    @Temporal(TemporalType.TIMESTAMP)
     private Date sDate;
     @Column(name = "SALEBY")
     private BigInteger saleby;
-    @Lob
-    @Column(name = "S_DETAILS")
+    @Column(name = "S_DETAILS", columnDefinition = "text")
     private String sDetails;
     @Column(name = "ADDEDBY")
     private BigInteger addedby;
     @Column(name = "DATEADDED")
-    @Temporal(TemporalType.TIMESTAMP)
     private Date dateadded;
     @Column(name = "ISACTIVE")
     private BigInteger isactive;
@@ -193,7 +185,7 @@ public class Sales implements Serializable {
 
     @Override
     public String toString() {
-        return "com.samwan.my_sfa.model.Sales[ saleId=" + saleId + " ]";
+        return "com.samwan.mysfa.model.Sales[ saleId=" + saleId + " ]";
     }
     
 }

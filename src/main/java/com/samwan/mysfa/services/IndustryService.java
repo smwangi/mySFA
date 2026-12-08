@@ -11,6 +11,6 @@ import com.samwan.mysfa.model.Industries;
  *
  * @author smwangi
  */
-public interface IndustryService extends BaseService<Industries, Integer>{
+public interface IndustryService extends BaseService<Industries>{
     
 }

@@ -11,6 +11,6 @@ import com.samwan.mysfa.model.Regions;
  *
  * @author smwangi
  */
-public interface RegionService extends BaseService<Regions, Long>{
+public interface RegionService extends BaseService<Regions>{
     
 }

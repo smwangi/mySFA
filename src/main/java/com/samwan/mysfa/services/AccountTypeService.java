@@ -14,6 +14,6 @@ import org.springframework.stereotype.Service;
  * @author smwangi
  */
 @Service
-public interface AccountTypeService extends BaseService<AccountTypes, Integer> {
+public interface AccountTypeService extends BaseService<AccountTypes> {
    
 }

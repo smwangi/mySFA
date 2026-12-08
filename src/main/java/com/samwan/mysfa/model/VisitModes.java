@@ -9,18 +9,15 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Date;
-import javax.persistence.Basic;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.persistence.Basic;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.NamedQueries;
+import jakarta.persistence.NamedQuery;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 /**
  *
@@ -28,7 +25,6 @@ import javax.xml.bind.annotation.XmlRootElement;
  */
 @Entity
 @Table(name = "VISITMODES")
-@XmlRootElement
 @NamedQueries({
     @NamedQuery(name = "VisitModes.findAll", query = "SELECT c FROM VisitModes c where c.isactive = :isactive")
     , @NamedQuery(name = "VisitModes.findByModeId", query = "SELECT c FROM VisitModes c WHERE c.modeId = :modeId")
@@ -44,7 +40,7 @@ public class VisitModes implements Serializable {
     @Id
     @Basic(optional = false)
     @NotNull
-    @Column(name = "MODE_ID", nullable = false, precision = 0, scale = -127)
+    @Column(name = "MODE_ID", nullable = false)
     private Long modeId;
     @Size(max = 150)
     @Column(name = "NAME", length = 150)
@@ -57,7 +53,6 @@ public class VisitModes implements Serializable {
     @Column(name = "ADDEDBY")
     private BigInteger addedby;
     @Column(name = "DATEADDED")
-    @Temporal(TemporalType.TIMESTAMP)
     private Date dateadded;
 
     public VisitModes() {
@@ -137,7 +132,7 @@ public class VisitModes implements Serializable {
 
     @Override
     public String toString() {
-        return "com.samwan.my_sfa.model.VisitModes[ modeId=" + modeId + " ]";
+        return "com.samwan.mysfa.model.VisitModes[ modeId=" + modeId + " ]";
     }
     
 }

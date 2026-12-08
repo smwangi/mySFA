@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: mysfa
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/mysfa}
+    username: ${DB_USERNAME:mysfa}
+    password: ${DB_PASSWORD:mysfa}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      # "update" lets Hibernate create the tables on a fresh database while the schema settles.
+      # Switch to "validate" (and add Flyway migrations) before this runs anywhere that matters.
+      ddl-auto: ${DDL_AUTO:update}
+    show-sql: false
+
+  servlet:
+    multipart:
+      max-file-size: 1MB
+      max-request-size: 1MB
+
+  ai:
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        model: ${OLLAMA_MODEL:llama3.2}
+      init:
+        # Pull the model on startup if Ollama does not have it yet.
+        pull-model-strategy: ${OLLAMA_PULL_MODEL:when_missing}
+    retry:
+      # Spring AI's defaults (10 attempts, 2s x5 backoff) leave a request hanging for minutes when
+      # the model is down. Fail fast instead; AiController turns the failure into a 503.
+      max-attempts: 3
+      backoff:
+        initial-interval: 500ms
+        multiplier: 2
+        max-interval: 2s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

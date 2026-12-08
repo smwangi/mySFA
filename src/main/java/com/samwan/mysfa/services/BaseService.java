@@ -1,29 +1,25 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package com.samwan.mysfa.services;
 
-import java.math.BigDecimal;
 import java.util.List;
-import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Service;
 
 /**
+ * Basic CRUD operations shared by all mySFA services.
  *
- * @author smwangi
+ * @param <T> entity type
  */
-@Component
-@Service
-public interface BaseService<T,Integer> {
+public interface BaseService<T> {
+
+    /**
+     * @param isActive filter on the entity's {@code isactive} flag; {@code null} returns every row
+     */
     List<T> fetchAll(Boolean isActive);
-    
+
+    /** @return the entity, or {@code null} if none exists with that id */
     T fetchOne(Long id);
-    
+
     T save(T entity);
-    
+
     T update(T entity);
-    
+
     T saveorupdate(T entity);
 }

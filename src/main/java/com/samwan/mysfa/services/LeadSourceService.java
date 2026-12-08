@@ -11,6 +11,6 @@ import com.samwan.mysfa.model.OpportunitySources;
  *
  * @author smwangi
  */
-public interface LeadSourceService extends BaseService<OpportunitySources, Integer> {
+public interface LeadSourceService extends BaseService<OpportunitySources> {
     
 }

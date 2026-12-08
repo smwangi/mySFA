@@ -11,6 +11,6 @@ import com.samwan.mysfa.model.Categories;
  *
  * @author smwangi
  */
-public interface ProductCategoryService extends BaseService<Categories, Long>{
+public interface ProductCategoryService extends BaseService<Categories>{
     
 }

@@ -11,6 +11,6 @@ import com.samwan.mysfa.model.ActivityTypes;
  *
  * @author smwangi
  */
-public interface ActivityTypeService extends BaseService<ActivityTypes, Integer>{
+public interface ActivityTypeService extends BaseService<ActivityTypes>{
     
 }

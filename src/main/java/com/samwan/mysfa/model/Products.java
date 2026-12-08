@@ -9,18 +9,15 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Date;
-import javax.persistence.Basic;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.persistence.Basic;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.NamedQueries;
+import jakarta.persistence.NamedQuery;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 /**
  *
@@ -28,7 +25,6 @@ import javax.xml.bind.annotation.XmlRootElement;
  */
 @Entity
 @Table(name = "PRODUCTS")//, catalog = "", schema = "TANGAZOLETUCRM")
-@XmlRootElement
 @NamedQueries({
     @NamedQuery(name = "Products.findAll", query = "SELECT c FROM Products c")
     , @NamedQuery(name = "Products.findByProductId", query = "SELECT c FROM Products c WHERE c.productId = :productId")
@@ -49,7 +45,7 @@ public class Products implements Serializable {
     @Id
     @Basic(optional = false)
     @NotNull
-    @Column(name = "PRODUCT_ID", nullable = false, precision = 0, scale = -127)
+    @Column(name = "PRODUCT_ID", nullable = false)
     private Long productId;
     @Basic(optional = false)
     @NotNull
@@ -60,12 +56,10 @@ public class Products implements Serializable {
     @Column(name = "P_DETAILS", length = 2000)
     private String pDetails;
     @Column(name = "P_LAUNCH")
-    @Temporal(TemporalType.TIMESTAMP)
     private Date pLaunch;
     @Column(name = "ADDEDBY")
     private BigInteger addedby;
     @Column(name = "DATEADDED")
-    @Temporal(TemporalType.TIMESTAMP)
     private Date dateadded;
     @Column(name = "ISACTIVE")
     private BigInteger isactive;
@@ -200,7 +194,7 @@ public class Products implements Serializable {
 
     @Override
     public String toString() {
-        return "com.samwan.my_sfa.model.Products[ productId=" + productId + " ]";
+        return "com.samwan.mysfa.model.Products[ productId=" + productId + " ]";
     }
     
 }
