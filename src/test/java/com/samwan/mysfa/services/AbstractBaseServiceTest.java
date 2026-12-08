@@ -3,10 +3,8 @@ package com.samwan.mysfa.services;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.samwan.mysfa.TestcontainersConfiguration;
-import com.samwan.mysfa.model.AccountTypes;
-import com.samwan.mysfa.model.VisitModes;
-import com.samwan.mysfa.services.impl.AccountTypeServiceImpl;
-import com.samwan.mysfa.services.impl.VisitModeServiceImpl;
+import com.samwan.mysfa.model.Usergroups;
+import com.samwan.mysfa.services.impl.RoleServiceImpl;
 import java.math.BigInteger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,8 +15,9 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * Exercises the generic service layer, covering both kinds of
- * {@code isactive} column: real booleans (VisitModes) and Oracle-style 0/1 numbers (AccountTypes).
+ * Exercises the legacy generic service layer through one of the resources that still use it
+ * (roles, with an Oracle-style 0/1 {@code isactive} column). Deleted with that layer once the
+ * identity and pipeline contexts replace the remaining legacy resources.
  *
  * <p>Runs on real PostgreSQL (Testcontainers). The schema comes from the Flyway migrations and
  * Hibernate validates the entities against it, so entity/migration drift fails this test.
@@ -27,14 +26,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
         "spring.test.database.replace=none",
         "spring.jpa.hibernate.ddl-auto=validate"
 })
-@Import({TestcontainersConfiguration.class, VisitModeServiceImpl.class, AccountTypeServiceImpl.class})
+@Import({TestcontainersConfiguration.class, RoleServiceImpl.class})
 class AbstractBaseServiceTest {
 
     @Autowired
-    VisitModeService visitModeService;
-
-    @Autowired
-    AccountTypeService accountTypeService;
+    RoleService roleService;
 
     @Autowired
     TestEntityManager entityManager;
@@ -42,115 +38,87 @@ class AbstractBaseServiceTest {
     @Autowired
     JdbcTemplate jdbc;
 
-    Long walkInId;
-    Long plannedId;
+    Long salesId;
+    Long managersId;
     Long retiredId;
-    Long customerId;
-    Long prospectId;
-    Long oldId;
 
     @BeforeEach
     void seed() {
-        walkInId = visitModeService.create(visitMode("Walk in", true)).getModeId();
-        plannedId = visitModeService.create(visitMode("Planned", true)).getModeId();
-        retiredId = visitModeService.create(visitMode("Retired", false)).getModeId();
-
-        customerId = accountTypeService.create(accountType("Customer", BigInteger.ONE)).getAccountTypeId();
-        prospectId = accountTypeService.create(accountType("Prospect", BigInteger.ONE)).getAccountTypeId();
-        oldId = accountTypeService.create(accountType("Old", BigInteger.ZERO)).getAccountTypeId();
+        salesId = roleService.create(role("Sales", BigInteger.ONE)).getGroupId();
+        managersId = roleService.create(role("Managers", BigInteger.ONE)).getGroupId();
+        retiredId = roleService.create(role("Retired", BigInteger.ZERO)).getGroupId();
     }
 
     @Test
     void createAssignsIdFromSequenceAndIgnoresClientId() {
-        VisitModes mode = visitMode("Phone call", true);
-        mode.setModeId(999_999L);
+        Usergroups role = role("Field", BigInteger.ONE);
+        role.setGroupId(999_999L);
 
-        VisitModes created = visitModeService.create(mode);
+        Usergroups created = roleService.create(role);
 
-        assertThat(created.getModeId()).isNotNull().isNotEqualTo(999_999L);
-        assertThat(visitModeService.fetchOne(999_999L)).isNull();
-        assertThat(visitModeService.fetchOne(created.getModeId()).getName()).isEqualTo("Phone call");
+        assertThat(created.getGroupId()).isNotNull().isNotEqualTo(999_999L);
+        assertThat(roleService.fetchOne(999_999L)).isNull();
+        assertThat(roleService.fetchOne(created.getGroupId()).getGName()).isEqualTo("Field");
     }
 
     @Test
     void fetchOneReturnsNullWhenMissing() {
-        assertThat(visitModeService.fetchOne(-1L)).isNull();
-    }
-
-    @Test
-    void fetchAllFiltersBooleanIsActive() {
-        assertThat(visitModeService.fetchAll(true)).extracting(VisitModes::getModeId).containsExactlyInAnyOrder(walkInId, plannedId);
-        assertThat(visitModeService.fetchAll(false)).extracting(VisitModes::getModeId).containsExactly(retiredId);
-        assertThat(visitModeService.fetchAll(null)).hasSize(3);
+        assertThat(roleService.fetchOne(-1L)).isNull();
     }
 
     @Test
     void fetchAllFiltersNumericIsActive() {
-        assertThat(accountTypeService.fetchAll(true)).extracting(AccountTypes::getAccountTypeId).containsExactlyInAnyOrder(customerId, prospectId);
-        assertThat(accountTypeService.fetchAll(false)).extracting(AccountTypes::getAccountTypeId).containsExactly(oldId);
+        assertThat(roleService.fetchAll(true)).extracting(Usergroups::getGroupId).containsExactlyInAnyOrder(salesId, managersId);
+        assertThat(roleService.fetchAll(false)).extracting(Usergroups::getGroupId).containsExactly(retiredId);
+        assertThat(roleService.fetchAll(null)).hasSize(3);
     }
 
     @Test
     void replaceOverwritesExistingRow() {
-        VisitModes replacement = visitMode("Walk-in", false);
+        assertThat(roleService.replace(salesId, role("Sales team", BigInteger.ZERO))).isPresent();
 
-        assertThat(visitModeService.replace(walkInId, replacement)).isPresent();
-
-        VisitModes stored = visitModeService.fetchOne(walkInId);
-        assertThat(stored.getName()).isEqualTo("Walk-in");
-        assertThat(stored.getIsactive()).isFalse();
-        assertThat(visitModeService.fetchAll(null)).hasSize(3);
+        Usergroups stored = roleService.fetchOne(salesId);
+        assertThat(stored.getGName()).isEqualTo("Sales team");
+        assertThat(stored.getIsactive()).isEqualTo(BigInteger.ZERO);
+        assertThat(roleService.fetchAll(null)).hasSize(3);
     }
 
     @Test
     void replaceReturnsEmptyWhenIdDoesNotExist() {
-        assertThat(visitModeService.replace(-1L, visitMode("Ghost", true))).isEmpty();
-        assertThat(visitModeService.fetchAll(null)).hasSize(3);
+        assertThat(roleService.replace(-1L, role("Ghost", BigInteger.ONE))).isEmpty();
+        assertThat(roleService.fetchAll(null)).hasSize(3);
     }
 
     @Test
     void deleteHidesRowFromEveryRead() {
-        assertThat(visitModeService.delete(walkInId)).isTrue();
+        assertThat(roleService.delete(salesId)).isTrue();
 
-        assertThat(visitModeService.fetchOne(walkInId)).isNull();
-        assertThat(visitModeService.fetchAll(null)).extracting(VisitModes::getModeId).containsExactlyInAnyOrder(plannedId, retiredId);
-        assertThat(visitModeService.fetchAll(true)).extracting(VisitModes::getModeId).containsExactly(plannedId);
-        assertThat(visitModeService.replace(walkInId, visitMode("Back again", true))).isEmpty();
-        assertThat(visitModeService.delete(walkInId)).as("deleting twice").isFalse();
+        assertThat(roleService.fetchOne(salesId)).isNull();
+        assertThat(roleService.fetchAll(null)).extracting(Usergroups::getGroupId).containsExactlyInAnyOrder(managersId, retiredId);
+        assertThat(roleService.fetchAll(true)).extracting(Usergroups::getGroupId).containsExactly(managersId);
+        assertThat(roleService.replace(salesId, role("Back again", BigInteger.ONE))).isEmpty();
+        assertThat(roleService.delete(salesId)).as("deleting twice").isFalse();
     }
 
     @Test
     void deleteKeepsRowWithDeletedAtTimestamp() {
-        visitModeService.delete(walkInId);
+        roleService.delete(salesId);
         entityManager.flush();
 
         Integer rows = jdbc.queryForObject(
-                "select count(*) from visitmodes where mode_id = ? and deleted_at is not null", Integer.class, walkInId);
+                "select count(*) from usergroups where group_id = ? and deleted_at is not null", Integer.class, salesId);
         assertThat(rows).isEqualTo(1);
     }
 
     @Test
-    void deleteWorksForLegacyNumericEntities() {
-        assertThat(accountTypeService.delete(oldId)).isTrue();
-        assertThat(accountTypeService.fetchAll(null)).extracting(AccountTypes::getAccountTypeId).containsExactlyInAnyOrder(customerId, prospectId);
-    }
-
-    @Test
     void deleteReturnsFalseWhenIdDoesNotExist() {
-        assertThat(visitModeService.delete(-1L)).isFalse();
+        assertThat(roleService.delete(-1L)).isFalse();
     }
 
-    private static VisitModes visitMode(String name, boolean active) {
-        VisitModes mode = new VisitModes();
-        mode.setName(name);
-        mode.setIsactive(active);
-        return mode;
-    }
-
-    private static AccountTypes accountType(String type, BigInteger active) {
-        AccountTypes accountType = new AccountTypes();
-        accountType.setAType(type);
-        accountType.setIsactive(active);
-        return accountType;
+    private static Usergroups role(String name, BigInteger active) {
+        Usergroups role = new Usergroups();
+        role.setGName(name);
+        role.setIsactive(active);
+        return role;
     }
 }

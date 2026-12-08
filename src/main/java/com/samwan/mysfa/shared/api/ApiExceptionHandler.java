@@ -1,11 +1,16 @@
 package com.samwan.mysfa.shared.api;
 
+import com.samwan.mysfa.shared.domain.AlreadyExistsException;
 import com.samwan.mysfa.shared.domain.BusinessRuleViolation;
+import com.samwan.mysfa.shared.domain.NotFoundException;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
 import java.util.Map;
 import java.util.TreeMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
@@ -40,6 +45,35 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     ProblemDetail businessRule(BusinessRuleViolation e) {
         ProblemDetail problem = ProblemType.BUSINESS_RULE_VIOLATED.problem(e.getMessage());
         problem.setProperty("rule", e.code());
+        return problem;
+    }
+
+    @ExceptionHandler(NotFoundException.class)
+    ProblemDetail notFound(NotFoundException e) {
+        return ProblemType.NOT_FOUND.problem(e.getMessage());
+    }
+
+    @ExceptionHandler(AlreadyExistsException.class)
+    ProblemDetail alreadyExists(AlreadyExistsException e) {
+        return ProblemType.CONFLICT.problem(e.getMessage());
+    }
+
+    /** A database constraint caught what the application checks missed, e.g. a concurrent duplicate. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ProblemDetail dataIntegrity(DataIntegrityViolationException e) {
+        log.info("Constraint violation: {}", e.getMostSpecificCause().getMessage());
+        return ProblemType.CONFLICT.problem("The request conflicts with existing data.");
+    }
+
+    /** Validation outside request-body binding, e.g. of a merged PATCH document. */
+    @ExceptionHandler(ConstraintViolationException.class)
+    ProblemDetail constraintViolation(ConstraintViolationException e) {
+        Map<String, String> errors = new TreeMap<>();
+        for (ConstraintViolation<?> violation : e.getConstraintViolations()) {
+            errors.merge(violation.getPropertyPath().toString(), violation.getMessage(), (a, b) -> a + "; " + b);
+        }
+        ProblemDetail problem = ProblemType.VALIDATION_FAILED.problem("One or more fields are invalid.");
+        problem.setProperty("errors", errors);
         return problem;
     }
 

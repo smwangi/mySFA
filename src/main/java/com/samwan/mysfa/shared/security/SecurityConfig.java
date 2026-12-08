@@ -1,11 +1,11 @@
 package com.samwan.mysfa.shared.security;
 
 import static org.springframework.http.HttpMethod.GET;
-import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.security.config.Customizer.withDefaults;
 
 import java.time.Duration;
 import java.util.List;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,7 +25,8 @@ import tools.jackson.databind.json.JsonMapper;
  * <ul>
  *   <li>Stateless OAuth2 resource server: every request carries a JWT from the identity provider,
  *       validated for issuer, audience and signature. Roles come from the {@code roles} claim.</li>
- *   <li>Deny by default: every endpoint must be listed below with the roles it needs.</li>
+ *   <li>Deny by default: every endpoint must be allowed explicitly, either below (public and
+ *       operations endpoints) or by its module's {@link RequestAuthorizationRules} bean.</li>
  *   <li>CSRF protection is off because the API uses no cookies or sessions; credentials travel
  *       only in the {@code Authorization} header, which browsers never attach automatically.</li>
  * </ul>
@@ -38,32 +39,35 @@ import tools.jackson.databind.json.JsonMapper;
 @EnableConfigurationProperties(SecurityProperties.class)
 public class SecurityConfig {
 
-    /** Reference-data resources: readable by every role, writable only by ADMIN. */
-    static final String[] REFERENCE_DATA = paths(
-            "account-types", "activity-types", "countries", "industries", "lead-sources", "opportunities",
-            "product-categories", "regions", "roles", "sales-stages", "system-menus", "system-modules",
-            "visit-modes");
+    /**
+     * Legacy resources not yet replaced by a bounded context: readable by every role, writable
+     * only by ADMIN. Removed as the identity (Phase 5) and pipeline (Phase 8) contexts land.
+     */
+    static final String[] LEGACY_RESOURCES = {
+            "/opportunities/**", "/roles/**", "/system-menus/**", "/system-modules/**"};
 
     @Bean
-    SecurityFilterChain apiSecurity(HttpSecurity http, JsonMapper json) throws Exception {
+    SecurityFilterChain apiSecurity(HttpSecurity http, JsonMapper json,
+            ObjectProvider<RequestAuthorizationRules> moduleRules) throws Exception {
         var problems = new ProblemDetailsSecurityHandlers(json);
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(withDefaults())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
-                        // Public: landing page, error dispatch, liveness/readiness.
-                        .requestMatchers("/", "/index.html", "/error").permitAll()
-                        .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
-                        .requestMatchers("/actuator/**").hasRole(Roles.ADMIN)
-                        // API docs are only served when API_DOCS_ENABLED=true (off by default).
-                        .requestMatchers("/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
-                        // AI assistant: people only, never machine clients.
-                        .requestMatchers(POST, "/ai/ask").hasAnyRole(Roles.STAFF)
-                        // Reference data.
-                        .requestMatchers(GET, REFERENCE_DATA).hasAnyRole(Roles.ALL)
-                        .requestMatchers(REFERENCE_DATA).hasRole(Roles.ADMIN)
-                        .anyRequest().denyAll())
+                .authorizeHttpRequests(auth -> {
+                    auth
+                            // Public: landing page, error dispatch, liveness/readiness.
+                            .requestMatchers("/", "/index.html", "/error").permitAll()
+                            .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
+                            .requestMatchers("/actuator/**").hasRole(Roles.ADMIN)
+                            // API docs are only served when API_DOCS_ENABLED=true (off by default).
+                            .requestMatchers("/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
+                            .requestMatchers(GET, LEGACY_RESOURCES).hasAnyRole(Roles.ALL)
+                            .requestMatchers(LEGACY_RESOURCES).hasRole(Roles.ADMIN);
+                    // Each bounded context's own endpoints.
+                    moduleRules.orderedStream().forEach(rules -> rules.apply(auth));
+                    auth.anyRequest().denyAll();
+                })
                 .oauth2ResourceServer(rs -> rs
                         .jwt(withDefaults())
                         .authenticationEntryPoint(problems)
@@ -88,11 +92,4 @@ public class SecurityConfig {
         return source;
     }
 
-    private static String[] paths(String... resources) {
-        String[] patterns = new String[resources.length];
-        for (int i = 0; i < resources.length; i++) {
-            patterns[i] = "/" + resources[i] + "/**";
-        }
-        return patterns;
-    }
 }

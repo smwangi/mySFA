@@ -20,7 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.client.ResourceAccessException;
 
 @WebMvcTest(value = AiController.class, properties = "mysfa.assistant.rate-limit.requests-per-minute=2")
-@Import({SecurityConfig.class, AskRateLimiter.class})
+@Import({SecurityConfig.class, AiSecurityRules.class, AskRateLimiter.class})
 class AiControllerTest {
 
     @Autowired

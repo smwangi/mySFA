@@ -3,7 +3,7 @@ package com.samwan.mysfa.shared.api.idempotency;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -72,7 +72,7 @@ class IdempotencyFilterTest {
 
         assertThat(ran[0]).isTrue();
         verify(store).release("rep-1", "key-1");
-        verify(store).complete(eq("rep-1"), eq("key-1"), eq(201), any(), any(), any());
+        verify(store).complete(eq("rep-1"), eq("key-1"), argThat(r -> r.status() == 201));
     }
 
     @Test
@@ -82,7 +82,7 @@ class IdempotencyFilterTest {
         filter.doFilter(request, response, (req, res) -> ((jakarta.servlet.http.HttpServletResponse) res).setStatus(503));
 
         verify(store).release("rep-1", "key-1");
-        verify(store, never()).complete(any(), any(), anyInt(), any(), any(), any());
+        verify(store, never()).complete(any(), any(), any());
     }
 
     @Test
@@ -125,6 +125,6 @@ class IdempotencyFilterTest {
     }
 
     private static IdempotencyStore.StoredRequest stored(String hash, boolean completed, Instant expiresAt) {
-        return new IdempotencyStore.StoredRequest(hash, completed, 201, "application/json", null, new byte[0], expiresAt);
+        return new IdempotencyStore.StoredRequest(hash, completed, 201, "application/json", null, "\"0\"", new byte[0], expiresAt);
     }
 }

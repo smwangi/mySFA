@@ -76,7 +76,7 @@ set -a; . ./.env; set +a
 TOKEN=$(curl -s http://localhost:8180/realms/mysfa/protocol/openid-connect/token \
   -d grant_type=password -d client_id=mysfa-dev-cli \
   -d username=rep@mysfa.local --data-urlencode "password=$KEYCLOAK_DEV_USER_PASSWORD" | jq -r .access_token)
-curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/regions
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/v1/industries
 ```
 
 `mysfa-dev-cli` (password grant) exists only for local development. Real clients use the
@@ -99,32 +99,46 @@ change. Never edit a migration that has already run.
 
 ## Endpoints
 
-### Reference data (CRUD)
+### Reference data
 
-Every resource below supports the same five operations:
+Lookup lists that other records pick values from. Every role can read them; only `ADMIN` can
+change them. Defaults (and all ISO 3166-1 countries) are seeded by migration. The design is in
+[ADR 0009](docs/adr/0009-reference-data.md).
 
-| Method | Path              | Result                                                           |
-|--------|-------------------|------------------------------------------------------------------|
-| `GET`  | `/{resource}`     | All rows. Add `?active=true` or `?active=false` to filter.       |
-| `GET`  | `/{resource}/{id}`| One row, or 404                                                  |
-| `POST` | `/{resource}`     | Creates a row; the database assigns the id. 201 with `Location`. |
-| `PUT`  | `/{resource}/{id}`| Replaces the row (send the full object), or 404                  |
-| `DELETE` | `/{resource}/{id}`| Soft delete, 204. 404 if missing or already deleted.           |
+Lists under `/api/v1/`: `account-ratings`, `account-types`, `activity-types`, `contact-types`,
+`countries`, `departments`, `industries`, `lead-sources`, `opportunity-types`,
+`product-categories`, `regions`, `sales-stages`, `visit-modes`.
 
-Deletes are soft: the row stays in the database with `deleted_at` set and is hidden from every
-read. There is no API to undelete yet; restore a row by clearing `deleted_at` in the database.
+| Method | Path | Result |
+|---|---|---|
+| `GET` | `/api/v1/{list}?active=&limit=&cursor=` | `{"items": [...], "nextCursor": "..."}` in creation order, up to 100 per page |
+| `GET` | `/api/v1/{list}/{id}` | One item, with an `ETag` |
+| `POST` | `/api/v1/{list}` | Creates an item: 201 with `Location` and `ETag`. Accepts `Idempotency-Key` |
+| `PATCH` | `/api/v1/{list}/{id}` | JSON Merge Patch (`application/merge-patch+json`) with `If-Match` |
+| `DELETE` | `/api/v1/{list}/{id}` | Soft delete with `If-Match`: 204 |
 
-Resources: `account-types`, `activity-types`, `countries`, `industries`, `lead-sources`,
-`opportunities`, `product-categories`, `regions`, `roles`, `sales-stages`, `system-menus`,
-`system-modules`, `visit-modes`.
+An item has a `code` (a stable key such as `RETAIL`, unique in its list and never changed), a
+`name`, an optional `description` and `active`. To stop using a value, set `active` to `false`
+rather than deleting it. Some lists differ:
 
-Errors use `application/problem+json`. A validation failure lists each invalid field:
+- **Countries** are the fixed ISO list: rename or retire them, but no `POST` or `DELETE`.
+- **Regions** belong to a country (`countryId`, filter with `?countryId=`); codes are unique per country.
+- **Sales stages** add `position`, `probability` and `outcome` (`OPEN`, `WON`, `LOST`, fixed once created).
 
-```json
-{"status": 400, "detail": "Validation failed", "errors": {"cName": "must not be null"}}
+```bash
+curl -X PATCH http://localhost:8080/api/v1/industries/$ID \
+  -H "Authorization: Bearer $TOKEN" -H 'If-Match: "0"' \
+  -H 'Content-Type: application/merge-patch+json' -d '{"active": false}'
 ```
 
-Users are deliberately not exposed yet: they hold password hashes and need their own endpoints.
+Errors use `application/problem+json` with a stable `code`; see the
+[error catalog](docs/api/problems.md).
+
+### Legacy endpoints
+
+`/opportunities`, `/roles`, `/system-menus` and `/system-modules` still use the old generic CRUD
+layer (`GET`/`POST`/`PUT`/`DELETE`, numeric ids). They are replaced by the identity and pipeline
+modules in later phases.
 
 ### Other
 

@@ -14,3 +14,4 @@ decision, add a new ADR that supersedes the old one and update the old one's sta
 | [0006](0006-persistence-postgresql-flyway.md) | Persistence: PostgreSQL, Flyway and a clean schema | Accepted |
 | [0007](0007-testing-strategy.md) | Testing strategy | Accepted |
 | [0008](0008-incremental-schema-replacement.md) | Replace the schema incrementally, squash at the end | Accepted |
+| [0009](0009-reference-data.md) | Reference data: one table per list, shared shape, stable codes | Accepted |

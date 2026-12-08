@@ -41,13 +41,13 @@ class ApplicationSecurityTests {
 
     @Test
     void corsAllowsConfiguredOriginsOnly() throws Exception {
-        mvc.perform(options("/visit-modes")
+        mvc.perform(options("/api/v1/visit-modes")
                         .header(HttpHeaders.ORIGIN, "http://localhost:3000")
                         .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET"))
                 .andExpect(status().isOk())
                 .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:3000"));
 
-        mvc.perform(options("/visit-modes")
+        mvc.perform(options("/api/v1/visit-modes")
                         .header(HttpHeaders.ORIGIN, "https://evil.example")
                         .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET"))
                 .andExpect(status().isForbidden())

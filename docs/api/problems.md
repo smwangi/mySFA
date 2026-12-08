@@ -8,9 +8,9 @@ Every error response is `application/problem+json` ([RFC 9457](https://www.rfc-e
   "title": "Validation failed",
   "status": 400,
   "detail": "One or more fields are invalid.",
-  "instance": "/visit-modes",
+  "instance": "/api/v1/industries",
   "code": "validation-failed",
-  "errors": { "name": "size must be between 0 and 150" }
+  "errors": { "name": "size must be between 0 and 100" }
 }
 ```
 
@@ -26,7 +26,7 @@ human-readable and may change.
 | `not-found` | 404 | No such resource, or it is outside the caller's data scope | |
 | `method-not-allowed` | 405 | HTTP method not supported on this path | |
 | `unsupported-media-type` | 415 | Wrong `Content-Type` | |
-| `conflict` | 409 | The request conflicts with the current state, e.g. a duplicate id | |
+| `conflict` | 409 | The request conflicts with existing data, e.g. a code that is already taken | |
 | `idempotency-key-in-use` | 409 | A request with the same `Idempotency-Key` is still being processed: retry later | |
 | `precondition-failed` | 412 | `If-Match` does not match the current ETag: re-fetch and retry | |
 | `idempotency-key-reused` | 422 | The `Idempotency-Key` was already used for a different request | |
@@ -40,8 +40,11 @@ human-readable and may change.
 
 - **Unknown JSON properties are rejected** (`malformed-request`). This catches typos and
   attempts to set server-managed fields.
-- **Updates need `If-Match`** with the ETag from the last read (`precondition-required`, then
-  `precondition-failed` if stale).
+- **Updates and deletes need `If-Match`** with the ETag from the last read
+  (`precondition-required`, then `precondition-failed` if stale). `If-Match: *` skips the check.
+- **`PATCH` takes JSON Merge Patch** (`application/merge-patch+json`). Patching a field that
+  cannot change, such as `code`, is `malformed-request`; the patched result is validated like a
+  request body (`validation-failed`).
 - **`POST` accepts `Idempotency-Key`.** Retrying with the same key and body replays the first
   response (`Idempotent-Replayed: true`) instead of repeating the operation. Keys are kept for
   24 hours.
