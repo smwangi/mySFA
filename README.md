@@ -11,11 +11,17 @@ Sales force automation backend: Spring Boot 4.2, Spring Data JPA (PostgreSQL), S
 ## Run locally
 
 ```bash
-docker compose up -d          # PostgreSQL on :5432, Ollama on :11434
+docker compose up -d postgres   # PostgreSQL on :5432
 ./mvnw spring-boot:run
 ```
 
-The first start pulls the Ollama model (`llama3.2` by default), which can take a few minutes.
+Ollama is optional. Without it everything works except `POST /ai/ask`, which returns 503.
+To enable the AI endpoint:
+
+```bash
+docker compose up -d                                # also starts Ollama on :11434
+OLLAMA_PULL_MODEL=when_missing ./mvnw spring-boot:run   # downloads llama3.2 on first start
+```
 
 ## Configuration
 
@@ -29,6 +35,7 @@ Everything has a local-dev default in `src/main/resources/application.yml`. Over
 | `DDL_AUTO`        | `update`                                  |
 | `OLLAMA_BASE_URL` | `http://localhost:11434`                  |
 | `OLLAMA_MODEL`    | `llama3.2`                                |
+| `OLLAMA_PULL_MODEL` | `never` (`when_missing` to auto-download) |
 
 ## Endpoints
 

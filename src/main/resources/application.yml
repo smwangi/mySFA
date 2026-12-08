@@ -26,8 +26,9 @@ spring:
       chat:
         model: ${OLLAMA_MODEL:llama3.2}
       init:
-        # Pull the model on startup if Ollama does not have it yet.
-        pull-model-strategy: ${OLLAMA_PULL_MODEL:when_missing}
+        # "never" lets the app start without Ollama (/ai/ask then returns 503).
+        # Set OLLAMA_PULL_MODEL=when_missing to download the model on startup.
+        pull-model-strategy: ${OLLAMA_PULL_MODEL:never}
     retry:
       # Spring AI's defaults (10 attempts, 2s x5 backoff) leave a request hanging for minutes when
       # the model is down. Fail fast instead; AiController turns the failure into a 503.
