@@ -10,9 +10,9 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      # "update" lets Hibernate create the tables on a fresh database while the schema settles.
-      # Switch to "validate" (and add Flyway migrations) before this runs anywhere that matters.
-      ddl-auto: ${DDL_AUTO:update}
+      # Flyway owns the schema (src/main/resources/db/migration). Hibernate only checks that
+      # the entities match it and fails fast at startup if they don't.
+      ddl-auto: validate
     show-sql: false
 
   servlet:
