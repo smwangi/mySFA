@@ -1,6 +1,5 @@
 package com.samwan.mysfa.shared.security;
 
-import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.security.config.Customizer.withDefaults;
 
 import java.time.Duration;
@@ -41,12 +40,6 @@ import tools.jackson.databind.json.JsonMapper;
 @EnableConfigurationProperties(SecurityProperties.class)
 public class SecurityConfig {
 
-    /**
-     * Legacy resources not yet replaced by a bounded context: readable by every role, writable
-     * only by ADMIN. Replaced by the pipeline context (Phase 8).
-     */
-    static final String[] LEGACY_RESOURCES = {"/opportunities/**"};
-
     @Bean
     SecurityFilterChain apiSecurity(HttpSecurity http, JsonMapper json,
             ObjectProvider<RequestAuthorizationRules> moduleRules, ApiAuthoritiesConverter authorities) throws Exception {
@@ -64,9 +57,7 @@ public class SecurityConfig {
                             .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
                             .requestMatchers("/actuator/**").hasRole(Roles.ADMIN)
                             // API docs are only served when API_DOCS_ENABLED=true (off by default).
-                            .requestMatchers("/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
-                            .requestMatchers(GET, LEGACY_RESOURCES).hasAnyRole(Roles.ALL)
-                            .requestMatchers(LEGACY_RESOURCES).hasRole(Roles.ADMIN);
+                            .requestMatchers("/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll();
                     // Each bounded context's own endpoints.
                     moduleRules.orderedStream().forEach(rules -> rules.apply(auth));
                     auth.anyRequest().denyAll();

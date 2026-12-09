@@ -119,6 +119,6 @@ class ReferenceDataServices {
                 Map.entry(ReferenceList.PRODUCT_CATEGORIES, productCategories),
                 Map.entry(ReferenceList.REGIONS, regions),
                 Map.entry(ReferenceList.SALES_STAGES, salesStages),
-                Map.entry(ReferenceList.VISIT_MODES, visitModes)), regions);
+                Map.entry(ReferenceList.VISIT_MODES, visitModes)), regions, salesStages);
     }
 }

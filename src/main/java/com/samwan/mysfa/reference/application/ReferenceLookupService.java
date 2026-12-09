@@ -6,6 +6,7 @@ import com.samwan.mysfa.reference.domain.ReferenceItem;
 import com.samwan.mysfa.reference.domain.ReferenceItemRepository;
 import com.samwan.mysfa.reference.domain.Region;
 import com.samwan.mysfa.reference.domain.RegionRepository;
+import com.samwan.mysfa.reference.domain.SalesStageRepository;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
@@ -18,9 +19,11 @@ public class ReferenceLookupService implements ReferenceLookup {
 
     private final Map<ReferenceList, ReferenceItemRepository<? extends ReferenceItem>> repositories;
     private final RegionRepository regions;
+    private final SalesStageRepository stages;
 
     public ReferenceLookupService(Map<ReferenceList, ReferenceItemRepository<? extends ReferenceItem>> repositories,
-            RegionRepository regions) {
+            RegionRepository regions, SalesStageRepository stages) {
+        this.stages = stages;
         this.repositories = new EnumMap<>(repositories);
         if (this.repositories.size() != ReferenceList.values().length) {
             throw new IllegalArgumentException("Every reference list needs a repository");
@@ -36,5 +39,11 @@ public class ReferenceLookupService implements ReferenceLookup {
     @Override
     public Optional<UUID> countryOfRegion(UUID regionId) {
         return regions.findById(regionId).map(Region::countryId);
+    }
+
+    @Override
+    public Optional<SalesStageState> salesStage(UUID stageId) {
+        return stages.findById(stageId).map(s -> new SalesStageState(s.getId(), s.code(), s.isActive(),
+                s.outcome().name(), s.probability(), s.position()));
     }
 }

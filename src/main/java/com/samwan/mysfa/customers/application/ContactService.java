@@ -5,11 +5,14 @@ import com.samwan.mysfa.customers.domain.Contact;
 import com.samwan.mysfa.customers.domain.Contact.EmailInput;
 import com.samwan.mysfa.customers.domain.Contact.PhoneInput;
 import com.samwan.mysfa.customers.domain.ContactRepository;
+import com.samwan.mysfa.identity.OwnershipScope;
+import com.samwan.mysfa.identity.OwnershipScopes;
 import com.samwan.mysfa.reference.ReferenceList;
 import com.samwan.mysfa.reference.ReferenceLookup;
 import com.samwan.mysfa.shared.domain.NotFoundException;
 import com.samwan.mysfa.shared.domain.UuidV7;
 import com.samwan.mysfa.shared.persistence.Pages;
+import com.samwan.mysfa.shared.security.Permission;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.criteria.Subquery;
@@ -37,11 +40,11 @@ public class ContactService {
 
     private final ContactRepository contacts;
     private final AccountService accounts;
-    private final CustomerScopes scopes;
+    private final OwnershipScopes scopes;
     private final ReferenceLookup references;
     private final EntityManager entityManager;
 
-    ContactService(ContactRepository contacts, AccountService accounts, CustomerScopes scopes, ReferenceLookup references,
+    ContactService(ContactRepository contacts, AccountService accounts, OwnershipScopes scopes, ReferenceLookup references,
             EntityManager entityManager) {
         this.contacts = contacts;
         this.accounts = accounts;
@@ -56,7 +59,7 @@ public class ContactService {
      */
     @Transactional(readOnly = true)
     public List<Contact> list(UUID accountId, Boolean active, String name, UUID after, int limit) {
-        CustomerScope scope = scopes.current();
+        OwnershipScope scope = scopes.current(Permission.CUSTOMERS_ACCESS_ALL);
         if (accountId != null) {
             accounts.visible(accountId, scope);
         }
@@ -70,19 +73,19 @@ public class ContactService {
 
     @Transactional(readOnly = true)
     public Contact get(UUID id) {
-        return visible(id, scopes.current());
+        return visible(id, scopes.current(Permission.CUSTOMERS_ACCESS_ALL));
     }
 
     /** @throws NotFoundException if the account is not visible to the caller */
     public Contact create(UUID accountId, ContactDetails details) {
-        Account account = accounts.visible(accountId, scopes.current());
+        Account account = accounts.visible(accountId, scopes.current(Permission.CUSTOMERS_ACCESS_ALL));
         Contact contact = new Contact(UuidV7.next(), account.getId(), details.firstName(), details.lastName());
         apply(contact, details, true);
         return contacts.save(contact);
     }
 
     public Contact update(UUID id, Function<Contact, ContactDetails> edit) {
-        Contact contact = visible(id, scopes.current());
+        Contact contact = visible(id, scopes.current(Permission.CUSTOMERS_ACCESS_ALL));
         apply(contact, edit.apply(contact), false);
         // Emails and phones are rows of their own; changing only them must still change the
         // contact's version (its ETag), so concurrent edits of the list are detected.
@@ -92,12 +95,12 @@ public class ContactService {
     }
 
     public void delete(UUID id, Consumer<Contact> precondition) {
-        Contact contact = visible(id, scopes.current());
+        Contact contact = visible(id, scopes.current(Permission.CUSTOMERS_ACCESS_ALL));
         precondition.accept(contact);
         contacts.delete(contact);
     }
 
-    private Contact visible(UUID id, CustomerScope scope) {
+    private Contact visible(UUID id, OwnershipScope scope) {
         Contact contact = contacts.findById(id).orElseThrow(() -> new NotFoundException("Contact", id));
         try {
             accounts.visible(contact.accountId(), scope);
@@ -117,7 +120,7 @@ public class ContactService {
     }
 
     /** Contacts whose account is in the scope; null for an unrestricted scope. */
-    private static Specification<Contact> inScope(CustomerScope scope) {
+    private static Specification<Contact> inScope(OwnershipScope scope) {
         if (scope.all()) {
             return null;
         }

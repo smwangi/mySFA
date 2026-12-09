@@ -14,7 +14,9 @@ public enum Permission {
     USERS_MANAGE("Register users, edit their profiles and manage user groups"),
     NAVIGATION_MANAGE("Manage navigation modules and menus"),
     CUSTOMERS_ACCESS_ALL("See and change every account and contact, whoever owns them"),
-    CATALOG_MANAGE("Create, change and retire products");
+    CATALOG_MANAGE("Create, change and retire products"),
+    PIPELINE_ACCESS_ALL("See and change every opportunity and sale, whoever owns them"),
+    TARGETS_MANAGE("Set sales targets (quotas)");
 
     public static final String AUTHORITY_PREFIX = "PERM_";
 
