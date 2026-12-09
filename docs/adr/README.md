@@ -21,3 +21,4 @@ decision, add a new ADR that supersedes the old one and update the old one's sta
 | [0013](0013-pipeline.md) | Pipeline: opportunities, stage transitions, sales and targets | Accepted |
 | [0014](0014-fieldwork-and-mobile-sync.md) | Fieldwork: visits and the mobile change feed | Accepted |
 | [0015](0015-audit-and-notifications.md) | Audit log and email notifications | Accepted |
+| [0016](0016-assistant.md) | Assistant: tool calling as the user, with confirmation for changes | Accepted |

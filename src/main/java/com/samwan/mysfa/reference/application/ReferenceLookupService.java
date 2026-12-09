@@ -43,7 +43,7 @@ public class ReferenceLookupService implements ReferenceLookup {
 
     @Override
     public Optional<SalesStageState> salesStage(UUID stageId) {
-        return stages.findById(stageId).map(s -> new SalesStageState(s.getId(), s.code(), s.isActive(),
+        return stages.findById(stageId).map(s -> new SalesStageState(s.getId(), s.code(), s.name(), s.isActive(),
                 s.outcome().name(), s.probability(), s.position()));
     }
 }

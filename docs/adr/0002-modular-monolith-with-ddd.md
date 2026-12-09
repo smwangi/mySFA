@@ -24,7 +24,7 @@ Build a **modular monolith** with **Spring Modulith**: one top-level package per
 | `pipeline` | core | `Opportunity` aggregate (stage state machine), sales, targets |
 | `fieldwork` | core | `Visit` aggregate (schedule, check-in, complete, postpone) |
 | `audit`, `notifications` | supporting | event-driven audit log; outbound email with outbox |
-| `assistant` | supporting | Spring AI, calling application services as tools |
+| `assistant` | supporting | Spring AI, calling the modules' published APIs as tools, as the user (ADR 0016) |
 
 Rules:
 
