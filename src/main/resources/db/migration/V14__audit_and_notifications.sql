@@ -46,6 +46,7 @@ create table email_messages (
     dedup_key         varchar(200)  unique,                -- stops the same alert being queued twice
     status            varchar(20)   not null check (status in ('PENDING', 'SENT', 'FAILED')),
     attempts          integer       not null check (attempts >= 0),
+    cycle_attempts    integer       not null check (cycle_attempts >= 0),
     next_attempt_at   timestamptz,
     sent_at           timestamptz,
     last_error        varchar(1000),

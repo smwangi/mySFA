@@ -60,6 +60,9 @@ public class EmailMessage implements Persistable<UUID> {
     @Column(nullable = false)
     private int attempts;
 
+    @Column(name = "cycle_attempts", nullable = false)
+    private int cycleAttempts;
+
     @Column(name = "next_attempt_at")
     private Instant nextAttemptAt;
 
@@ -106,6 +109,7 @@ public class EmailMessage implements Persistable<UUID> {
     public void delivered(Instant at) {
         requirePending();
         attempts++;
+        cycleAttempts++;
         status = EmailStatus.SENT;
         sentAt = at;
         nextAttemptAt = null;
@@ -121,12 +125,13 @@ public class EmailMessage implements Persistable<UUID> {
     public void deliveryFailed(Instant at, String error, boolean permanent, int maxAttempts, Duration backoff) {
         requirePending();
         attempts++;
+        cycleAttempts++;
         lastError = error == null ? null : clip(error, ERROR_MAX);
-        if (permanent || attempts >= maxAttempts) {
+        if (permanent || cycleAttempts >= maxAttempts) {
             status = EmailStatus.FAILED;
             nextAttemptAt = null;
         } else {
-            nextAttemptAt = at.plus(backoff.multipliedBy(1L << (2 * Math.min(attempts - 1, 10))));
+            nextAttemptAt = at.plus(backoff.multipliedBy(1L << (2 * Math.min(cycleAttempts - 1, 10))));
         }
     }
 
@@ -136,6 +141,7 @@ public class EmailMessage implements Persistable<UUID> {
             throw new BusinessRuleViolation("email-not-failed", "Only failed messages can be retried.");
         }
         status = EmailStatus.PENDING;
+        cycleAttempts = 0;
         nextAttemptAt = now;
     }
 

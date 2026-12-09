@@ -52,6 +52,30 @@ class EmailMessageTest {
                 e -> assertThat(e.code()).isEqualTo("email-not-failed"));
     }
 
+    @Test
+    void manualRetryStartsANewBudgetAndPreservesLifetimeCount() {
+        EmailMessage m = message();
+        for (int i = 0; i < 5; i++) {
+            m.deliveryFailed(NOW, "temporary", false, 5, BACKOFF);
+        }
+        assertThat(m.status()).isEqualTo(EmailStatus.FAILED);
+
+        m.retry(NOW);
+        for (int i = 0; i < 4; i++) {
+            m.deliveryFailed(NOW, "temporary", false, 5, BACKOFF);
+            assertThat(m.status()).isEqualTo(EmailStatus.PENDING);
+            assertThat(m.nextAttemptAt()).isEqualTo(NOW.plus(BACKOFF.multipliedBy(1L << (2 * i))));
+        }
+        m.deliveryFailed(NOW, "temporary", false, 5, BACKOFF);
+        assertThat(m.status()).isEqualTo(EmailStatus.FAILED);
+        assertThat(m.attempts()).isEqualTo(10);
+
+        m.retry(NOW);
+        m.delivered(NOW);
+        assertThat(m.status()).isEqualTo(EmailStatus.SENT);
+        assertThat(m.attempts()).isEqualTo(11);
+    }
+
     private static EmailMessage message() {
         return new EmailMessage(UuidV7.next(), EmailKind.VISIT_REMINDER, UUID.randomUUID(), "rep@example.com", "Hi", "Body",
                 null, NOW);
