@@ -186,7 +186,7 @@ accounts (by owner and seller); `PIPELINE_ACCESS_ALL` opens everything. See
 
 | Path | What |
 |---|---|
-| `/api/v1/opportunities` | List (`?name=`, `status`, `stageId`, `ownerId`, `accountId`, `productId`, `closingFrom`, `closingTo`), get, open, patch, delete |
+| `/api/v1/opportunities` | List (`?name=`, `status`, `stageId`, `ownerId`, `accountId`, `productId`, `visitId`, `closingFrom`, `closingTo`), get, open, patch, delete |
 | `POST /api/v1/opportunities/{id}/stage-transitions` | Move to a stage: `{"stageId": "...", "probability": 40, "note": "..."}` with `If-Match` |
 | `GET /api/v1/opportunities/{id}/stage-transitions` | The stage history, oldest first |
 | `/api/v1/sales` | List (`?accountId=`, `productId`, `soldBy`, `opportunityId`, `from`, `to`), get, record, patch, delete |
@@ -196,6 +196,26 @@ accounts (by owner and seller); `PIPELINE_ACCESS_ALL` opens everything. See
 The stage changes only by transition. Winning needs an amount, records the sale automatically
 and is final. Lost deals can be reopened. Reps can't delete opportunities or sales; managers
 and admins can, except won deals and their sales, which are deactivated instead.
+
+### Fieldwork
+
+Visits to accounts, scoped by lead like accounts; attendees can also see, but not change, the
+visits they attend. `FIELDWORK_ACCESS_ALL` opens everything. See
+[ADR 0014](docs/adr/0014-fieldwork-and-mobile-sync.md).
+
+| Path | What |
+|---|---|
+| `/api/v1/visits` | List (`?accountId=`, `leadId`, `attendeeId`, `status`, `from`, `to`, `active`), get, schedule, patch, delete |
+| `POST /api/v1/visits/{id}/check-in` | Arrive, optionally with `{"location": {"latitude": .., "longitude": ..}}` |
+| `POST /api/v1/visits/{id}/complete` | Finish, optionally with `{"report": "..."}` |
+| `POST /api/v1/visits/{id}/postponements` | Move to a new time: `{"scheduledStart": .., "scheduledEnd": .., "reason": ".."}` |
+| `GET /api/v1/visits/{id}/postponements` | The postponement history, oldest first |
+| `POST /api/v1/visits/{id}/cancel` | Cancel, optionally with `{"reason": "..."}` |
+| `GET /api/v1/visits/changes?since=` | Sync feed for the mobile app: changed visits and deletions, paged with `cursor` |
+
+The commands need `If-Match`. Completed and cancelled visits are final; completed ones can be
+deactivated but not deleted. Mobile clients may choose the id of a new visit (a UUIDv7), so
+they can create visits offline.
 
 ### Identity and access
 

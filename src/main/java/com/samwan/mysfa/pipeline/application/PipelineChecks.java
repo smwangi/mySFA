@@ -3,6 +3,7 @@ package com.samwan.mysfa.pipeline.application;
 import com.samwan.mysfa.catalog.ProductCatalog;
 import com.samwan.mysfa.customers.CustomerLookup;
 import com.samwan.mysfa.customers.CustomerLookup.AccountSummary;
+import com.samwan.mysfa.fieldwork.VisitLookup;
 import com.samwan.mysfa.identity.OwnershipScope;
 import com.samwan.mysfa.identity.StaffDirectory;
 import com.samwan.mysfa.pipeline.domain.OpportunityStatus;
@@ -22,9 +23,12 @@ class PipelineChecks {
     private final ProductCatalog catalog;
     private final StaffDirectory directory;
     private final ReferenceLookup references;
+    private final VisitLookup visits;
 
-    PipelineChecks(CustomerLookup customers, ProductCatalog catalog, StaffDirectory directory, ReferenceLookup references) {
+    PipelineChecks(CustomerLookup customers, ProductCatalog catalog, StaffDirectory directory, ReferenceLookup references,
+            VisitLookup visits) {
         this.customers = customers;
+        this.visits = visits;
         this.catalog = catalog;
         this.directory = directory;
         this.references = references;
@@ -43,6 +47,18 @@ class PipelineChecks {
     void requireContactOf(UUID contactId, UUID accountId) {
         if (contactId != null && !customers.isContactOf(contactId, accountId)) {
             throw new BusinessRuleViolation("contact-not-of-account", "The contact does not belong to the account.");
+        }
+    }
+
+    /** @throws BusinessRuleViolation {@code unknown-visit} or {@code visit-not-of-account} */
+    void requireVisitOf(UUID visitId, UUID accountId) {
+        if (visitId == null) {
+            return;
+        }
+        var visit = visits.visibleVisit(visitId).orElseThrow(() ->
+                new BusinessRuleViolation("unknown-visit", "There is no visit " + visitId + "."));
+        if (!visit.accountId().equals(accountId)) {
+            throw new BusinessRuleViolation("visit-not-of-account", "The visit was not to the opportunity's account.");
         }
     }
 

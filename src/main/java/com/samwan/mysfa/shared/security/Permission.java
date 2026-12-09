@@ -16,7 +16,8 @@ public enum Permission {
     CUSTOMERS_ACCESS_ALL("See and change every account and contact, whoever owns them"),
     CATALOG_MANAGE("Create, change and retire products"),
     PIPELINE_ACCESS_ALL("See and change every opportunity and sale, whoever owns them"),
-    TARGETS_MANAGE("Set sales targets (quotas)");
+    TARGETS_MANAGE("Set sales targets (quotas)"),
+    FIELDWORK_ACCESS_ALL("See and change every visit, whoever leads it");
 
     public static final String AUTHORITY_PREFIX = "PERM_";
 
