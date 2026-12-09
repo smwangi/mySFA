@@ -1,6 +1,7 @@
 package com.samwan.mysfa.customers;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -21,8 +22,18 @@ public interface CustomerLookup {
      */
     Map<UUID, String> accountNames(Collection<UUID> accountIds);
 
+    /** Accounts the caller can see whose name contains the text (any case), by name. */
+    List<AccountSummary> searchAccounts(String nameContains, int limit);
+
+    /** The active contacts of an account the caller can see; empty if they cannot see it. */
+    List<ContactSummary> contactsOf(UUID accountId);
+
     /** Whether the contact exists and belongs to the account. */
     boolean isContactOf(UUID contactId, UUID accountId);
+
+    /** @param emails and phones primary first */
+    record ContactSummary(UUID id, String firstName, String lastName, String jobTitle, List<String> emails,
+            List<String> phones) {}
 
     record AccountSummary(UUID id, String name, UUID ownerId, UUID countryId, UUID industryId, boolean active) {}
 }

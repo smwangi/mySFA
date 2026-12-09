@@ -20,8 +20,8 @@ docker compose up -d postgres keycloak mailpit   # PostgreSQL :5432, Keycloak :8
 
 Email the app sends lands in Mailpit, never in real inboxes: read it at http://localhost:8025.
 
-Ollama is optional. Without it everything works except `POST /ai/ask`, which returns 503.
-To enable the AI endpoint:
+Ollama is optional. Without it everything works except the assistant, which returns 503.
+To enable the assistant:
 
 ```bash
 docker compose up -d                                # also starts Ollama on :11434
@@ -241,6 +241,26 @@ sent through an outbox with retries. People are emailed when an account or visit
 by someone else, and (if their `activityAlerts` setting is on) 24 hours before a visit and when a
 visit is still open an hour after its scheduled end.
 
+### Assistant
+
+Ask about your accounts, contacts, pipeline and visits in plain words, and have visits scheduled
+or logged. The assistant acts as you, so it sees only what you can see. Anything that changes data
+waits for your confirmation. Staff only; rate limited per user. See
+[ADR 0016](docs/adr/0016-assistant.md).
+
+| Path | What |
+|---|---|
+| `POST /api/v1/assistant/conversations` | Start a conversation: `{"question": "..."}` |
+| `POST /api/v1/assistant/conversations/{id}/messages` | Ask a follow-up |
+| `POST /api/v1/assistant/conversations/{id}/decisions` | Allow or decline proposed actions: `{"decisions": [{"actionId": "..", "allow": true}]}` |
+| `GET /api/v1/assistant/conversations` | Your conversations |
+| `GET /api/v1/assistant/conversations/{id}` | Questions, answers and actions taken |
+| `DELETE /api/v1/assistant/conversations/{id}` | Delete one |
+
+Each reply has the `answer` and the `actions` the assistant took (`DONE`, `DECLINED`) or wants to
+take (`AWAITING_CONFIRMATION`, with the arguments). While actions await a decision, new questions
+get 422 (`actions-awaiting-decision`).
+
 ### Identity and access
 
 | Path | Who | What |
@@ -263,7 +283,6 @@ when you pre-register them.
 
 - `GET /swagger-ui.html` serves interactive API docs; `GET /v3/api-docs` returns the OpenAPI document
 
-- `POST /ai/ask` with body `{"question": "..."}` asks the AI assistant
 - `GET /actuator/health` returns the health check
 
 ## Tests

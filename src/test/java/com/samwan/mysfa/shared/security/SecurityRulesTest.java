@@ -18,10 +18,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.samwan.mysfa.ai.AiController;
-import com.samwan.mysfa.ai.AiSecurityRules;
-import com.samwan.mysfa.ai.AskRateLimiter;
-import com.samwan.mysfa.ai.SalesAssistant;
+import com.samwan.mysfa.assistant.api.AssistantController;
+import com.samwan.mysfa.assistant.api.AssistantSecurityRules;
+import com.samwan.mysfa.assistant.api.AskRateLimiter;
+import com.samwan.mysfa.assistant.application.AssistantService;
+import com.samwan.mysfa.assistant.domain.Conversation;
 import com.samwan.mysfa.reference.api.IndustryController;
 import com.samwan.mysfa.reference.api.ReferenceSecurityRules;
 import com.samwan.mysfa.reference.application.ReferenceItemService;
@@ -43,9 +44,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /** The role matrix of {@link SecurityConfig}: who may call what, and the 401/403 response format. */
-@WebMvcTest(controllers = {IndustryController.class, AiController.class},
+@WebMvcTest(controllers = {IndustryController.class, AssistantController.class},
         properties = "mysfa.assistant.rate-limit.requests-per-minute=1000")
-@Import({SecurityConfig.class, ReferenceSecurityRules.class, AiSecurityRules.class,
+@Import({SecurityConfig.class, ReferenceSecurityRules.class, AssistantSecurityRules.class,
         ApiExceptionHandler.class, MergePatcher.class, AskRateLimiter.class})
 class SecurityRulesTest {
 
@@ -59,7 +60,7 @@ class SecurityRulesTest {
     ReferenceItemService<Industry> industries;
 
     @MockitoBean
-    SalesAssistant assistant;
+    AssistantService assistant;
 
     @BeforeEach
     void stubServices() {
@@ -68,7 +69,8 @@ class SecurityRulesTest {
         when(industries.get(ID)).thenReturn(industry);
         when(industries.create(any())).thenReturn(industry);
         when(industries.update(eq(ID), any())).thenReturn(industry);
-        when(assistant.ask(any())).thenReturn("answer");
+        when(assistant.start(any())).thenReturn(new AssistantService.Turn(
+                new Conversation(UuidV7.next(), "someone", "hi", java.time.Instant.now()), "answer", List.of()));
     }
 
     @Test
@@ -108,7 +110,7 @@ class SecurityRulesTest {
     @Test
     void assistantIsForStaffOnly() throws Exception {
         for (var caller : List.of(admin(), manager(), rep())) {
-            mvc.perform(ask().with(caller)).andExpect(status().isOk());
+            mvc.perform(ask().with(caller)).andExpect(status().isCreated());
         }
         mvc.perform(ask().with(integration())).andExpect(status().isForbidden());
         mvc.perform(ask()).andExpect(status().isUnauthorized());
@@ -128,6 +130,6 @@ class SecurityRulesTest {
     }
 
     private static MockHttpServletRequestBuilder ask() {
-        return post("/ai/ask").contentType(MediaType.APPLICATION_JSON).content("{\"question\":\"hi\"}");
+        return post("/api/v1/assistant/conversations").contentType(MediaType.APPLICATION_JSON).content("{\"question\":\"hi\"}");
     }
 }

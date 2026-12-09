@@ -28,7 +28,7 @@ public interface ReferenceLookup {
      * @param outcome     {@code OPEN}, {@code WON} or {@code LOST}
      * @param probability the default win probability for opportunities that reach the stage
      */
-    record SalesStageState(UUID id, String code, boolean active, String outcome, int probability, int position) {}
+    record SalesStageState(UUID id, String code, String name, boolean active, String outcome, int probability, int position) {}
 
     /**
      * Checks a reference that a record is about to point at. A newly set reference must exist and

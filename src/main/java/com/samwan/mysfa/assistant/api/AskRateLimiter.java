@@ -1,4 +1,4 @@
-package com.samwan.mysfa.ai;
+package com.samwan.mysfa.assistant.api;
 
 import io.github.bucket4j.Bucket;
 import io.github.bucket4j.ConsumptionProbe;
@@ -9,12 +9,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * Per-user token bucket for the AI assistant: each model call costs compute (or money with a
- * hosted model), so one user cannot monopolise it.
+ * Per-user token bucket for the assistant: each turn costs model compute (or money with a hosted
+ * model), so one user cannot monopolise it. Questions and decisions both count.
  *
- * <p>Buckets live in memory, keyed by the token's subject. That is correct for a single instance
- * and bounded by the number of staff users. Running several instances needs a shared store
- * (Bucket4j has Redis and JDBC backends).
+ * <p>Buckets live in memory, keyed by the token's subject: correct for a single instance and
+ * bounded by the number of staff. Several instances need a shared store (Bucket4j has Redis and
+ * JDBC backends).
  */
 @Component
 public class AskRateLimiter {
