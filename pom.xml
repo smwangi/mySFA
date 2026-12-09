@@ -59,6 +59,12 @@
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
 
+        <!-- Outbound email (notifications module) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
         <!-- Architecture: module boundaries (Spring Modulith) -->
         <dependency>
             <groupId>org.springframework.modulith</groupId>
@@ -172,6 +178,10 @@
                     <!-- Run tests outside the project root so a developer's local .env (imported by
                          application.yml) never leaks into tests: they always see committed defaults. -->
                     <workingDirectory>${project.build.directory}</workingDirectory>
+                    <systemPropertyVariables>
+                        <!-- Tests run the notification jobs themselves, at the moment they choose. -->
+                        <mysfa.notifications.jobs.enabled>false</mysfa.notifications.jobs.enabled>
+                    </systemPropertyVariables>
                 </configuration>
             </plugin>
         </plugins>

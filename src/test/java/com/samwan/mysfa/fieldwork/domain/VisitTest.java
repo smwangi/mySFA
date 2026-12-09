@@ -3,6 +3,7 @@ package com.samwan.mysfa.fieldwork.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.samwan.mysfa.fieldwork.VisitAssigned;
 import com.samwan.mysfa.fieldwork.VisitCompleted;
 import com.samwan.mysfa.fieldwork.VisitScheduled;
 import com.samwan.mysfa.shared.domain.BusinessRuleViolation;
@@ -10,6 +11,7 @@ import com.samwan.mysfa.shared.domain.UuidV7;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -25,7 +27,9 @@ class VisitTest {
     void scheduledVisitsEndAfterTheyStart() {
         Visit visit = visit();
         assertThat(visit.status()).isEqualTo(VisitStatus.SCHEDULED);
-        assertThat(events(visit)).singleElement().isInstanceOf(VisitScheduled.class);
+        assertThat(events(visit)).first().isInstanceOf(VisitScheduled.class);
+        assertThat(events(visit)).last().isEqualTo(new VisitAssigned(visit.getId(), visit.accountId(), "Demo", START, END,
+                Set.of(LEAD)));
         assertRule(() -> new Visit(UuidV7.next(), UUID.randomUUID(), "Demo", LEAD, END, START), "invalid-schedule");
         assertRule(() -> new Visit(UuidV7.next(), UUID.randomUUID(), "Demo", LEAD, START, START), "invalid-schedule");
     }
@@ -87,6 +91,26 @@ class VisitTest {
         visit.reassignTo(colleague);
         assertThat(visit.attendeeIds()).isEmpty();
         assertThat(visit.involves(LEAD)).isFalse();
+    }
+
+    @Test
+    void onlyPeopleJoiningAnOpenVisitAreAnnounced() {
+        Visit visit = visit();
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        visit.invite(List.of(first));
+        visit.invite(List.of(first, second));
+        visit.reassignTo(LEAD);
+        assertThat(events(visit).stream().filter(VisitAssigned.class::isInstance).map(e -> ((VisitAssigned) e).userIds()))
+                .containsExactly(Set.of(LEAD), Set.of(first), Set.of(second));
+
+        visit.reassignTo(first);
+        assertThat(events(visit)).last().extracting(e -> ((VisitAssigned) e).userIds()).isEqualTo(Set.of(first));
+
+        visit.complete(NOW, null);
+        int before = events(visit).size();
+        visit.invite(List.of(UUID.randomUUID()));
+        assertThat(events(visit)).hasSize(before);
     }
 
     @Test

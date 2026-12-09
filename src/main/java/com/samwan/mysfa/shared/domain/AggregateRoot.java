@@ -6,6 +6,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
 import jakarta.persistence.Transient;
 import jakarta.persistence.Version;
+import com.samwan.mysfa.shared.persistence.AggregateChangePublisher;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -34,12 +35,14 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
  *       exposes it as the ETag.</li>
  *   <li><b>Auditing:</b> who and when created and last changed it, filled from the
  *       authenticated caller. Never settable by clients.</li>
+ *   <li><b>Change tracking:</b> every insert, update and delete publishes an
+ *       {@link AggregateChanged}, which the audit log records (ADR 0015).</li>
  *   <li><b>Domain events:</b> {@link #registerEvent} queues events that Spring Data publishes
  *       after the repository saves the aggregate.</li>
  * </ul>
  */
 @MappedSuperclass
-@EntityListeners(AuditingEntityListener.class)
+@EntityListeners({AuditingEntityListener.class, AggregateChangePublisher.class})
 public abstract class AggregateRoot implements Persistable<UUID> {
 
     @Id

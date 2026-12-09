@@ -14,9 +14,11 @@ Sales force automation backend: Spring Boot 4.2, Spring Data JPA (PostgreSQL), S
 
 ```bash
 cp .env.example .env                     # first time only: then fill in the empty values
-docker compose up -d postgres keycloak   # PostgreSQL on :5432, Keycloak on :8180
+docker compose up -d postgres keycloak mailpit   # PostgreSQL :5432, Keycloak :8180, Mailpit :1025
 ./mvnw spring-boot:run
 ```
+
+Email the app sends lands in Mailpit, never in real inboxes: read it at http://localhost:8025.
 
 Ollama is optional. Without it everything works except `POST /ai/ask`, which returns 503.
 To enable the AI endpoint:
@@ -55,6 +57,12 @@ override it, which is how deployments should supply credentials.
 | `CORS_ALLOWED_ORIGINS` | no    | `http://localhost:3000,http://localhost:5173` |
 | `API_DOCS_ENABLED`  | no       | `false` (set `true` for development)      |
 | `AI_RATE_LIMIT_PER_MINUTE` | no | `10` requests per user                   |
+| `MAIL_HOST`, `MAIL_PORT` | no | `localhost`, `1025` (Mailpit)              |
+| `MAIL_FROM`         | no       | `mysfa@localhost`                         |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | no | none: only for an SMTP server that needs a login |
+| `MAIL_SMTP_AUTH`, `MAIL_SMTP_STARTTLS` | no | `false`                          |
+| `NOTIFICATIONS_TIME_ZONE` | no | `UTC`: how times are written in email    |
+| `NOTIFICATIONS_JOBS_ENABLED` | no | `true`: sending and activity alerts    |
 
 ## Security
 
@@ -216,6 +224,22 @@ visits they attend. `FIELDWORK_ACCESS_ALL` opens everything. See
 The commands need `If-Match`. Completed and cancelled visits are final; completed ones can be
 deactivated but not deleted. Mobile clients may choose the id of a new visit (a UUIDv7), so
 they can create visits offline.
+
+### Audit and notifications
+
+See [ADR 0015](docs/adr/0015-audit-and-notifications.md).
+
+| Path | Who | What |
+|---|---|---|
+| `GET /api/v1/audit-events` | ADMIN or `AUDIT_READ` | Every change to every record: who (`actor`, `actorId`), when, from where (`clientIp`), the record and its version, and business events such as `OPPORTUNITY_WON`. Filters: `subjectType`, `subjectId`, `actorId`, `action`, `from`, `to`; `order=NEWEST` (default) or `OLDEST` |
+| `GET /api/v1/notifications/emails` | ADMIN or `NOTIFICATIONS_MANAGE` | Outgoing email (`?status=`, `kind`, `recipientUserId`, `recipient`) |
+| `GET /api/v1/notifications/emails/{id}` | ADMIN or `NOTIFICATIONS_MANAGE` | One message with its body and every delivery attempt (SMTP reply code and text) |
+| `POST /api/v1/notifications/emails/{id}/retry` | ADMIN or `NOTIFICATIONS_MANAGE` | Send a `FAILED` message again |
+
+The audit log is written in the same transaction as each change and cannot be edited. Email is
+sent through an outbox with retries. People are emailed when an account or visit is given to them
+by someone else, and (if their `activityAlerts` setting is on) 24 hours before a visit and when a
+visit is still open an hour after its scheduled end.
 
 ### Identity and access
 

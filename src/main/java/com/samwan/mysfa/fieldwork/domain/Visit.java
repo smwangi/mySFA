@@ -1,5 +1,6 @@
 package com.samwan.mysfa.fieldwork.domain;
 
+import com.samwan.mysfa.fieldwork.VisitAssigned;
 import com.samwan.mysfa.fieldwork.VisitCompleted;
 import com.samwan.mysfa.fieldwork.VisitScheduled;
 import com.samwan.mysfa.shared.domain.AggregateRoot;
@@ -125,6 +126,9 @@ public class Visit extends AggregateRoot {
         this.status = VisitStatus.SCHEDULED;
         this.active = true;
         registerEvent(new VisitScheduled(id, accountId, leadId, scheduledStart, scheduledEnd));
+        if (leadId != null) {
+            announce(Set.of(leadId));
+        }
     }
 
     /**
@@ -192,6 +196,9 @@ public class Visit extends AggregateRoot {
 
     /** Hands the visit to another lead; they stop being listed as an attendee. */
     public void reassignTo(UUID newLeadId) {
+        if (newLeadId != null && !newLeadId.equals(leadId)) {
+            announce(Set.of(newLeadId));
+        }
         this.leadId = newLeadId;
         if (newLeadId != null) {
             attendeeIds.remove(newLeadId);
@@ -204,7 +211,12 @@ public class Visit extends AggregateRoot {
         if (leadId != null) {
             wanted.remove(leadId);
         }
+        Set<UUID> joining = new HashSet<>(wanted);
+        joining.removeAll(attendeeIds);
         replace(attendeeIds, wanted);
+        if (!joining.isEmpty()) {
+            announce(joining);
+        }
     }
 
     /** Replaces the contacts who took part, keeping the rows of those who stay. */
@@ -236,6 +248,13 @@ public class Visit extends AggregateRoot {
             case COMPLETED -> throw new BusinessRuleViolation("visit-completed", "This visit is completed.");
             case CANCELLED -> throw new BusinessRuleViolation("visit-cancelled", "This visit is cancelled.");
             default -> { }
+        }
+    }
+
+    /** Tells people who join an open visit (notifications pick it up). */
+    private void announce(Set<UUID> joining) {
+        if (status == VisitStatus.SCHEDULED || status == VisitStatus.IN_PROGRESS) {
+            registerEvent(new VisitAssigned(getId(), accountId, reason, scheduledStart, scheduledEnd, Set.copyOf(joining)));
         }
     }
 

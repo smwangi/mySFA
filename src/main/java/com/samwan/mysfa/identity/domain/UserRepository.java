@@ -1,6 +1,7 @@
 package com.samwan.mysfa.identity.domain;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -17,6 +18,8 @@ public interface UserRepository extends Repository<User, UUID>, JpaSpecification
     Optional<User> findBySubject(String subject);
 
     Optional<User> findByEmail(String email);
+
+    List<User> findAllBySubjectIn(Collection<String> subjects);
 
     boolean existsByEmail(String email);
 
