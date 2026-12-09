@@ -39,12 +39,12 @@ public class OpportunityService {
 
     /** Everything about an opportunity that a PATCH may change; the stage changes only by transition. */
     public record OpportunityDetails(String name, String description, String nextStep, UUID contactId, UUID productId,
-            UUID leadSourceId, UUID opportunityTypeId, UUID industryId, UUID countryId, Money amount,
+            UUID visitId, UUID leadSourceId, UUID opportunityTypeId, UUID industryId, UUID countryId, Money amount,
             Integer probability, LocalDate expectedCloseDate, UUID ownerId, boolean active) {}
 
     /** List filters; null fields do not restrict. */
     public record OpportunityFilter(String name, OpportunityStatus status, UUID stageId, UUID ownerId, UUID accountId,
-            UUID productId, LocalDate closingFrom, LocalDate closingTo, Boolean active) {}
+            UUID productId, UUID visitId, LocalDate closingFrom, LocalDate closingTo, Boolean active) {}
 
     private final OpportunityRepository opportunities;
     private final StageChangeRepository history;
@@ -73,6 +73,7 @@ public class OpportunityService {
                 Pages.containsIgnoringCase("name", f.name()), Pages.equal("status", f.status()),
                 Pages.equal("stageId", f.stageId()), Pages.equal("ownerId", f.ownerId()),
                 Pages.equal("accountId", f.accountId()), Pages.equal("productId", f.productId()),
+                Pages.equal("visitId", f.visitId()),
                 Pages.equal("active", f.active()), closingFrom, closingTo), after, limit);
     }
 
@@ -95,7 +96,7 @@ public class OpportunityService {
         UUID industryId = d.industryId() != null ? d.industryId() : account.industryId();
         UUID countryId = d.countryId() != null ? d.countryId() : account.countryId();
         apply(opportunity, new OpportunityDetails(d.name(), d.description(), d.nextStep(), d.contactId(), d.productId(),
-                d.leadSourceId(), d.opportunityTypeId(), industryId, countryId, d.amount(),
+                d.visitId(), d.leadSourceId(), d.opportunityTypeId(), industryId, countryId, d.amount(),
                 d.probability() != null ? d.probability() : stage.defaultProbability(), d.expectedCloseDate(), ownerId,
                 d.active()), true);
         Opportunity saved = opportunities.save(opportunity);
@@ -159,10 +160,13 @@ public class OpportunityService {
             checks.requireContactOf(d.contactId(), o.accountId());
         }
         checks.requireProduct(d.productId(), isNew ? null : o.productId());
+        if (!Objects.equals(d.visitId(), o.visitId())) {
+            checks.requireVisitOf(d.visitId(), o.accountId());
+        }
 
         o.rename(d.name());
         o.describe(d.description(), d.nextStep());
-        o.link(d.contactId(), d.productId());
+        o.link(d.contactId(), d.productId(), d.visitId());
         o.classify(d.leadSourceId(), d.opportunityTypeId(), d.industryId(), d.countryId());
         o.value(d.amount(), d.expectedCloseDate());
         if (d.probability() != null) {

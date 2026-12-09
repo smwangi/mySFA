@@ -55,13 +55,13 @@ import tools.jackson.databind.JsonNode;
 public class OpportunityController {
 
     public record OpportunityResponse(UUID id, String name, String description, String nextStep, UUID accountId,
-            UUID contactId, UUID productId, UUID leadSourceId, UUID opportunityTypeId, UUID industryId, UUID countryId,
+            UUID contactId, UUID productId, UUID visitId, UUID leadSourceId, UUID opportunityTypeId, UUID industryId, UUID countryId,
             MoneyDto amount, int probability, UUID stageId, OpportunityStatus status, LocalDate expectedCloseDate,
             Instant closedAt, UUID ownerId, boolean active, Instant createdAt, String createdBy, Instant updatedAt) {
 
         static OpportunityResponse of(Opportunity o) {
             return new OpportunityResponse(o.getId(), o.name(), o.description(), o.nextStep(), o.accountId(), o.contactId(),
-                    o.productId(), o.leadSourceId(), o.opportunityTypeId(), o.industryId(), o.countryId(),
+                    o.productId(), o.visitId(), o.leadSourceId(), o.opportunityTypeId(), o.industryId(), o.countryId(),
                     MoneyDto.of(o.amount()), o.probability(), o.stageId(), o.status(), o.expectedCloseDate(), o.closedAt(),
                     o.ownerId(), o.isActive(), o.createdAt(), o.createdBy(), o.updatedAt());
         }
@@ -74,7 +74,9 @@ public class OpportunityController {
             @Size(max = DESCRIPTION_MAX) String description,
             @Size(max = NEXT_STEP_MAX) String nextStep,
             @Schema(description = "Must belong to the account") UUID contactId,
-            UUID productId, UUID leadSourceId, UUID opportunityTypeId,
+            UUID productId,
+            @Schema(description = "The visit it came from; must be to the account") UUID visitId,
+            UUID leadSourceId, UUID opportunityTypeId,
             @Schema(description = "Defaults to the account's") UUID industryId,
             @Schema(description = "Defaults to the account's") UUID countryId,
             @Valid MoneyDto amount,
@@ -84,7 +86,7 @@ public class OpportunityController {
             @Schema(description = "Defaults to true") Boolean active) {
 
         OpportunityDetails details() {
-            return new OpportunityDetails(name, description, nextStep, contactId, productId, leadSourceId, opportunityTypeId,
+            return new OpportunityDetails(name, description, nextStep, contactId, productId, visitId, leadSourceId, opportunityTypeId,
                     industryId, countryId, MoneyDto.toDomain(amount), probability, expectedCloseDate, ownerId,
                     active == null || active);
         }
@@ -95,7 +97,8 @@ public class OpportunityController {
             @NotBlank @Size(max = NAME_MAX) String name,
             @Size(max = DESCRIPTION_MAX) String description,
             @Size(max = NEXT_STEP_MAX) String nextStep,
-            UUID contactId, UUID productId, UUID leadSourceId, UUID opportunityTypeId, UUID industryId, UUID countryId,
+            UUID contactId, UUID productId, UUID visitId, UUID leadSourceId, UUID opportunityTypeId, UUID industryId,
+            UUID countryId,
             @Valid MoneyDto amount,
             @NotNull @Min(0) @Max(100) Integer probability,
             LocalDate expectedCloseDate,
@@ -104,12 +107,12 @@ public class OpportunityController {
 
         static OpportunityDocument of(Opportunity o) {
             return new OpportunityDocument(o.name(), o.description(), o.nextStep(), o.contactId(), o.productId(),
-                    o.leadSourceId(), o.opportunityTypeId(), o.industryId(), o.countryId(), MoneyDto.of(o.amount()),
+                    o.visitId(), o.leadSourceId(), o.opportunityTypeId(), o.industryId(), o.countryId(), MoneyDto.of(o.amount()),
                     o.probability(), o.expectedCloseDate(), o.ownerId(), o.isActive());
         }
 
         OpportunityDetails details() {
-            return new OpportunityDetails(name, description, nextStep, contactId, productId, leadSourceId, opportunityTypeId,
+            return new OpportunityDetails(name, description, nextStep, contactId, productId, visitId, leadSourceId, opportunityTypeId,
                     industryId, countryId, MoneyDto.toDomain(amount), probability, expectedCloseDate, ownerId, active);
         }
     }
@@ -149,13 +152,14 @@ public class OpportunityController {
             @RequestParam(required = false) UUID ownerId,
             @RequestParam(required = false) UUID accountId,
             @RequestParam(required = false) UUID productId,
+            @RequestParam(required = false) UUID visitId,
             @Schema(description = "Expected close date on or after") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate closingFrom,
             @Schema(description = "Expected close date on or before") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate closingTo,
             @RequestParam(required = false) Boolean active,
             @RequestParam(required = false) Integer limit,
             @RequestParam(required = false) String cursor) {
         PageQuery page = PageQuery.of(limit, cursor);
-        OpportunityFilter filter = new OpportunityFilter(name, status, stageId, ownerId, accountId, productId, closingFrom, closingTo, active);
+        OpportunityFilter filter = new OpportunityFilter(name, status, stageId, ownerId, accountId, productId, visitId, closingFrom, closingTo, active);
         return CursorPage.of(opportunities.list(filter, page.after(), page.fetchSize()), page, Opportunity::getId, OpportunityResponse::of);
     }
 

@@ -22,7 +22,7 @@ CRUD layer, which is deleted.
     Industry and country default to the account's.
   - Money: amount as `Money`, probability 0–100, expected close date.
   - Ownership: an owner, scoped like accounts.
-  - Legacy `visit_id` returns with the fieldwork module.
+  - Legacy `visit_id` returned with the fieldwork module (ADR 0014).
   - The **stage changes only through** `POST /opportunities/{id}/stage-transitions`, which
     writes an append-only history row (from, to, probability, note, when, who). The rules:
     - Status follows the stage's outcome (OPEN, WON, LOST from reference data); new

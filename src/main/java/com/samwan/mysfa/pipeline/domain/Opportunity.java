@@ -57,6 +57,10 @@ public class Opportunity extends AggregateRoot {
     @Column(name = "product_id")
     private UUID productId;
 
+    /** The visit the opportunity came from. */
+    @Column(name = "visit_id")
+    private UUID visitId;
+
     @Column(name = "lead_source_id")
     private UUID leadSourceId;
 
@@ -158,9 +162,10 @@ public class Opportunity extends AggregateRoot {
         this.nextStep = Texts.optional(newNextStep, "nextStep", NEXT_STEP_MAX);
     }
 
-    public void link(UUID newContactId, UUID newProductId) {
+    public void link(UUID newContactId, UUID newProductId, UUID newVisitId) {
         this.contactId = newContactId;
         this.productId = newProductId;
+        this.visitId = newVisitId;
     }
 
     public void classify(UUID newLeadSourceId, UUID newOpportunityTypeId, UUID newIndustryId, UUID newCountryId) {
@@ -214,6 +219,7 @@ public class Opportunity extends AggregateRoot {
     public UUID accountId() { return accountId; }
     public UUID contactId() { return contactId; }
     public UUID productId() { return productId; }
+    public UUID visitId() { return visitId; }
     public UUID leadSourceId() { return leadSourceId; }
     public UUID opportunityTypeId() { return opportunityTypeId; }
     public UUID industryId() { return industryId; }
