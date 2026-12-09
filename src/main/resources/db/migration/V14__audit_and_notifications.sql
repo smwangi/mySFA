@@ -58,6 +58,9 @@ create table email_messages (
 create index email_messages_due on email_messages (next_attempt_at) where status = 'PENDING';
 create index email_messages_recipient on email_messages (recipient_user_id, id);
 
+-- Support the recurring overdue-visit scan.
+create index visits_scheduled_end on visits (scheduled_end, id) where deleted_at is null;
+
 create table email_delivery_attempts (
     id            uuid          primary key,
     message_id    uuid          not null references email_messages (id) on delete cascade,
