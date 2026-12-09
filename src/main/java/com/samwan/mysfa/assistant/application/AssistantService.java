@@ -112,9 +112,7 @@ public class AssistantService {
         this.tools = List.of(ToolCallbacks.from(assistantTools));
         this.confirmationByTool = tools.stream().collect(Collectors.toMap(t -> t.getToolDefinition().name(),
                 t -> t.getToolMetadata().requiresConfirmation()));
-        this.options = model.getDefaultOptions() instanceof ToolCallingChatOptions defaults
-                ? defaults.mutate().toolCallbacks(tools).build()
-                : ToolCallingChatOptions.builder().toolCallbacks(tools).build();
+        this.options = ToolCallingChatOptions.builder().toolCallbacks(tools).build();
     }
 
     public Turn start(String question) {
