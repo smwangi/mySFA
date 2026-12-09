@@ -52,7 +52,8 @@ public class VisitAlerts {
         for (AgendaItem v : upcoming) {
             String account = names.getOrDefault(v.accountId(), "an account");
             for (UUID userId : v.participants()) {
-                String key = "visit-reminder:" + v.visitId() + ":" + userId + ":" + v.scheduledStart().getEpochSecond();
+                String key = "visit-reminder:" + v.visitId() + ":" + userId + ":"
+                        + v.scheduledStart() + ":" + v.scheduledEnd();
                 if (outbox.queue(EmailKind.VISIT_REMINDER, userId, key,
                         to -> composer.visitReminder(to, account, v.reason(), v.scheduledStart(), v.scheduledEnd()))) {
                     queued++;
@@ -62,7 +63,8 @@ public class VisitAlerts {
         for (AgendaItem v : overdue) {
             String account = names.getOrDefault(v.accountId(), "an account");
             for (UUID userId : v.participants()) {
-                String key = "visit-overdue:" + v.visitId() + ":" + userId + ":" + v.scheduledEnd().getEpochSecond();
+                String key = "visit-overdue:" + v.visitId() + ":" + userId + ":"
+                        + v.scheduledStart() + ":" + v.scheduledEnd();
                 if (outbox.queue(EmailKind.VISIT_OVERDUE, userId, key,
                         to -> composer.visitOverdue(to, account, v.reason(), v.scheduledStart(), v.scheduledEnd()))) {
                     queued++;
