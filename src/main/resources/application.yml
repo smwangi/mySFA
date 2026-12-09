@@ -46,6 +46,21 @@ spring:
     problemdetails:
       enabled: true
 
+  # Outgoing email (notifications). compose.yaml runs Mailpit on localhost:1025 for development
+  # (web inbox at http://localhost:8025). The username and password are optional and have no
+  # real defaults: set MAIL_USERNAME / MAIL_PASSWORD in .env or the environment.
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_SMTP_STARTTLS:false}
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
+
   servlet:
     multipart:
       max-file-size: 1MB
@@ -70,6 +85,10 @@ spring:
         max-interval: 2s
 
 management:
+  health:
+    mail:
+      # Email goes through an outbox that retries, so a mail server outage must not mark the API down.
+      enabled: false
   endpoints:
     web:
       exposure:
@@ -95,6 +114,23 @@ mysfa:
   security:
     # Browser origins allowed to call the API (comma-separated, exact matches).
     cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}
+  notifications:
+    from: ${MAIL_FROM:mysfa@localhost}
+    # Times in messages. Users have no time zone of their own yet.
+    time-zone: ${NOTIFICATIONS_TIME_ZONE:UTC}
+    max-attempts: 5
+    # Wait after the first failed attempt; each later wait is 4x longer (1m, 4m, 16m, 64m).
+    retry-backoff: 1m
+    batch-size: 20
+    # Activity alerts: a reminder this long before a visit, and a nudge when a visit is still open
+    # this long after its scheduled end (looking back at most overdue-window).
+    reminder-ahead: 24h
+    overdue-after: 1h
+    overdue-window: 2d
+    jobs:
+      enabled: ${NOTIFICATIONS_JOBS_ENABLED:true}
+      dispatch-interval: 15s
+      alerts-interval: 5m
   assistant:
     rate-limit:
       requests-per-minute: ${AI_RATE_LIMIT_PER_MINUTE:10}

@@ -1,5 +1,7 @@
 package com.samwan.mysfa.customers;
 
+import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -12,6 +14,12 @@ public interface CustomerLookup {
 
     /** The account, if it exists and the caller can see it. */
     Optional<AccountSummary> visibleAccount(UUID accountId);
+
+    /**
+     * Account names by id, whoever owns them. For messages sent on the system's behalf to people
+     * already involved with the account (notifications); not for showing to an arbitrary caller.
+     */
+    Map<UUID, String> accountNames(Collection<UUID> accountIds);
 
     /** Whether the contact exists and belongs to the account. */
     boolean isContactOf(UUID contactId, UUID accountId);

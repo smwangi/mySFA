@@ -29,6 +29,14 @@ services:
     volumes:
       - ./keycloak/realm:/opt/keycloak/data/import:ro
 
+  # SMTP server for local development: catches every email mySFA sends (nothing reaches real
+  # inboxes). Web inbox: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.21.8
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
   ollama:
     image: ollama/ollama
     ports:

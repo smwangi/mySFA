@@ -80,7 +80,8 @@ same feed later.
 ## Consequences
 
 The legacy `account_visits` table and its entity are gone. Only `audit_trail` and `email_logs`
-remain, for Phase 10.
+remained; ADR 0015 replaced them. Joining an open visit publishes `VisitAssigned`, and
+`VisitAgenda` serves the activity alerts (ADR 0015).
 
 Visit attendees and contacts are element collections on a soft-deleted entity, so Hibernate
 soft-deletes their rows too, and their tables carry `deleted_at`. Queries over attendees use a
