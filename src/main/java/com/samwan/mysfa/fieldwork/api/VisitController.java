@@ -219,7 +219,7 @@ public class VisitController {
         return new VisitChanges(
                 changes.stream().filter(c -> !c.deleted()).map(c -> VisitResponse.of(c.visit())).toList(),
                 changes.stream().filter(Change::deleted).map(c -> new Tombstone(c.id(), c.changedAt())).toList(),
-                hasMore ? new ChangeCursor(last.changedAt(), last.id()).encode() : null,
+                hasMore && last != null ? new ChangeCursor(last.changedAt(), last.id()).encode() : null,
                 last != null ? last.changedAt() : position != null ? position.changedAt() : since);
     }
 
