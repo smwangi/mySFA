@@ -25,6 +25,7 @@ Build a **modular monolith** with **Spring Modulith**: one top-level package per
 | `fieldwork` | core | `Visit` aggregate (schedule, check-in, complete, postpone) |
 | `audit`, `notifications` | supporting | event-driven audit log; outbound email with outbox |
 | `assistant` | supporting | Spring AI, calling the modules' published APIs as tools, as the user (ADR 0016) |
+| `integrations` | supporting | Registry of machine clients and signed outbound webhooks (ADR 0017) |
 
 Rules:
 
