@@ -131,6 +131,31 @@ mysfa:
       enabled: ${NOTIFICATIONS_JOBS_ENABLED:true}
       dispatch-interval: 15s
       alerts-interval: 5m
+  integrations:
+    # How long a machine client's registration is trusted before it is read again (and its
+    # "last seen" time updated).
+    access-cache-ttl: 60s
+    webhooks:
+      max-attempts: 8
+      # Wait after the first failed attempt; each later wait is 4x longer, at most max-backoff
+      # (1m, 4m, 16m, 64m, 4h16m, 12h, 12h: about a day and a half in all).
+      retry-backoff: 1m
+      max-backoff: 12h
+      batch-size: 20
+      connect-timeout: 5s
+      response-timeout: 10s
+      # Development only: accept http:// receivers and receivers on this machine or the local
+      # network. Production keeps both off (receivers must be public https endpoints).
+      allow-http: ${WEBHOOKS_ALLOW_HTTP:false}
+      allow-private-networks: ${WEBHOOKS_ALLOW_PRIVATE_NETWORKS:false}
+      # After a secret rotation, deliveries are signed with the old secret too for this long.
+      secret-rotation-overlap: 24h
+      # Delivered and failed deliveries (with their attempts) are deleted after this long.
+      retention: 30d
+    jobs:
+      enabled: ${INTEGRATIONS_JOBS_ENABLED:true}
+      dispatch-interval: 10s
+      purge-interval: 6h
   assistant:
     rate-limit:
       requests-per-minute: ${AI_RATE_LIMIT_PER_MINUTE:10}

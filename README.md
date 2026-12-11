@@ -75,11 +75,12 @@ Every endpoint needs a JWT access token from the OpenID Connect provider, except
 | `admin@mysfa.local` | `ADMIN` | everything: users, groups, navigation, reference data, operations endpoints |
 | `manager@mysfa.local` | `SALES_MANAGER` | their profile and navigation, read reference data, use the AI assistant |
 | `rep@mysfa.local` | `SALES_REP` | their profile and navigation, read reference data, use the AI assistant |
-| client `mysfa-integration` | `INTEGRATION` | read reference data (client credentials; no profile, no AI assistant) |
+| client `mysfa-integration` | `INTEGRATION` | accounts, contacts, products, pipeline and visits, its own webhooks (client credentials; no profile, no AI assistant). Refused until registered in mySFA (see Integrations) |
 
 Keycloak only authenticates. Within mySFA, **user groups** grant extra permissions
 (`REFERENCE_DATA_MANAGE`, `USERS_MANAGE`, `NAVIGATION_MANAGE`, `CUSTOMERS_ACCESS_ALL`,
-`CATALOG_MANAGE`, `PIPELINE_ACCESS_ALL`, `TARGETS_MANAGE`) on top of the token's roles, and
+`CATALOG_MANAGE`, `PIPELINE_ACCESS_ALL`, `TARGETS_MANAGE`, `FIELDWORK_ACCESS_ALL`, `AUDIT_READ`,
+`NOTIFICATIONS_MANAGE`, `INTEGRATIONS_MANAGE`) on top of the token's roles, and
 an admin can **deactivate** a user, which blocks them even though Keycloak still lets them sign
 in. See [ADR 0010](docs/adr/0010-identity-and-access.md).
 
@@ -97,7 +98,8 @@ curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/v1/me
 authorization code flow with PKCE (`mysfa-web`, `mysfa-mobile`) or client credentials
 (integrations). With `API_DOCS_ENABLED=true`, Swagger UI's **Authorize** button accepts a token.
 
-Errors are `application/problem+json`: 401 without a valid token (or for a deactivated user),
+Errors are `application/problem+json`: 401 without a valid token (or for a deactivated user or
+an unregistered or deactivated integration client),
 403 when neither the role nor a group permission allows it, 429 when the AI assistant's per-user rate limit is hit (with `Retry-After`).
 The design is recorded in [ADR 0003](docs/adr/0003-authentication-external-identity-provider.md).
 
@@ -260,6 +262,44 @@ waits for your confirmation. Staff only; rate limited per user. See
 Each reply has the `answer` and the `actions` the assistant took (`DONE`, `DECLINED`) or wants to
 take (`AWAITING_CONFIRMATION`, with the arguments). While actions await a decision, new questions
 get 422 (`actions-awaiting-decision`).
+
+### Integrations
+
+Third-party systems call the API with client credentials and hear about changes through signed
+webhooks. See [ADR 0017](docs/adr/0017-integrations.md).
+
+**Onboarding a client** takes two steps:
+
+1. Create it in the identity provider: client credentials, with the `INTEGRATION` role on its
+   service account. The dev realm already has `mysfa-integration`.
+2. Register its client id in mySFA. Until then its tokens are refused with 401.
+
+```bash
+curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" -H 'Content-Type: application/json' \
+  -d '{"clientId":"mysfa-integration","name":"Example integration","contactEmail":"ops@example.com"}' \
+  http://localhost:8080/api/v1/integration-clients
+```
+
+| Path | Who | What |
+|---|---|---|
+| `/api/v1/integration-clients` | ADMIN or `INTEGRATIONS_MANAGE` | Register, describe and switch off (`active: false`) machine clients; `lastSeenAt` shows when each last called |
+| `GET /api/v1/webhooks/event-types` | clients, ADMIN, `INTEGRATIONS_MANAGE` | What webhooks can report, e.g. `account.created`, `opportunity.won`, `visit.completed` |
+| `/api/v1/webhooks` | clients (their own), ADMIN, `INTEGRATIONS_MANAGE` (all) | Create (`{"url", "events": [...]}`; admins add `integrationClientId`), list, change, delete. Creating returns the signing `secret` once |
+| `POST /api/v1/webhooks/{id}/secret-rotations` | same | New secret (shown once); the old one keeps signing for 24 hours |
+| `POST /api/v1/webhooks/{id}/pings` | same | Queue a `webhook.ping` test delivery |
+| `GET /api/v1/webhooks/{id}/deliveries` | same | Delivery log (`?status=`, `eventType`); `/{deliveryId}` adds the payload and every attempt |
+| `POST /api/v1/webhooks/{id}/deliveries/{deliveryId}/redeliveries` | same | Send a delivery again (same `webhook-id`) |
+
+Each delivery is a `POST` with a JSON body like
+`{"id": "...", "type": "account.created", "timestamp": "...", "data": {"id": "...", "version": 0, "href": "/api/v1/accounts/..."}}`.
+It is signed the [Standard Webhooks](https://www.standardwebhooks.com) way (`webhook-id`,
+`webhook-timestamp`, `webhook-signature`), so receivers can verify it with the reference
+libraries. Read the record from `href` with the client's own token.
+
+Delivery is at least once and unordered. Anything but 2xx is retried for about a day and a half.
+410 Gone switches the webhook off. Receiver URLs must be public https endpoints; for a test
+receiver on your machine, set `WEBHOOKS_ALLOW_HTTP=true` and `WEBHOOKS_ALLOW_PRIVATE_NETWORKS=true`
+in `.env` (development only).
 
 ### Identity and access
 

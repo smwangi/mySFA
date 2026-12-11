@@ -181,6 +181,7 @@
                     <systemPropertyVariables>
                         <!-- Tests run the notification jobs themselves, at the moment they choose. -->
                         <mysfa.notifications.jobs.enabled>false</mysfa.notifications.jobs.enabled>
+                        <mysfa.integrations.jobs.enabled>false</mysfa.integrations.jobs.enabled>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>
