@@ -22,6 +22,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import com.samwan.mysfa.TestcontainersConfiguration;
 import com.samwan.mysfa.integrations.application.WebhookDispatcher;
+import com.samwan.mysfa.integrations.domain.WebhookEventType;
+import com.samwan.mysfa.integrations.domain.WebhookOutbox;
 import com.samwan.mysfa.shared.api.JsonMergePatch;
 import com.samwan.mysfa.shared.security.ApiAuthoritiesConverter;
 import com.samwan.mysfa.shared.security.Roles;
@@ -54,6 +56,8 @@ import org.springframework.security.authentication.DisabledException;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Machine clients and webhooks (ADR 0017), delivering to a real HTTP receiver on this machine.
@@ -152,6 +156,23 @@ class IntegrationsApiTests {
     }
 
     @Test
+    void selectedSubscriptionsStayLockedUntilCommit(
+            @Autowired WebhookOutbox outbox, @Autowired TransactionTemplate tx) throws Exception {
+        String client = register("locked-" + UUID.randomUUID(), "Locked");
+        String webhook = createWebhook(admin(), client, "/hooks/" + UUID.randomUUID(), "account.deleted");
+        UUID id = UUID.fromString(idOf(webhook));
+        var other = new TransactionTemplate(tx.getTransactionManager());
+        other.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        String lock = "select id from webhook_subscriptions where id = ? for update skip locked";
+        tx.executeWithoutResult(status -> {
+            assertThat(outbox.subscribersTo(WebhookEventType.ACCOUNT_DELETED)).contains(id);
+            other.executeWithoutResult(ignored ->
+                    assertThat(jdbc.sql(lock).param(id).query(UUID.class).list()).isEmpty());
+        });
+        assertThat(jdbc.sql(lock).param(id).query(UUID.class).list()).containsExactly(id);
+    }
+
+    @Test
     void subscribedEventsAreDeliveredSignedAndLogged() throws Exception {
         String clientId = "crm-" + UUID.randomUUID();
         register(clientId, "Sync");
@@ -162,9 +183,10 @@ class IntegrationsApiTests {
                 .andExpect(jsonPath("$[*].type", hasItem("opportunity.won")))
                 .andExpect(jsonPath("$[*].type", not(hasItem("webhook.ping"))));
         String created = mvc.perform(post("/api/v1/webhooks").with(crm).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"url\":\"" + url(path) + "\",\"events\":[\"account.created\",\"account.reassigned\"]}"))
+                        .content("{\"url\":\"" + url(path)
+                                + "\",\"events\":[\"account.created\",\"account.deleted\",\"account.reassigned\"]}"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.webhook.events", contains("account.created", "account.reassigned")))
+                .andExpect(jsonPath("$.webhook.events", contains("account.created", "account.deleted", "account.reassigned")))
                 .andExpect(jsonPath("$.webhook.active").value(true))
                 .andExpect(jsonPath("$.secret", startsWith("whsec_")))
                 .andReturn().getResponse().getContentAsString();
@@ -214,6 +236,17 @@ class IntegrationsApiTests {
         assertThat((String) JsonPath.read(reassigned.body(), "$.type")).isEqualTo("account.reassigned");
         assertThat((String) JsonPath.read(reassigned.body(), "$.data.newOwnerId")).isEqualTo(owner);
 
+        received.clear();
+        String live = mvc.perform(get("/api/v1/accounts/" + account).with(admin()))
+                .andReturn().getResponse().getHeader(HttpHeaders.ETAG);
+        mvc.perform(delete("/api/v1/accounts/" + account).with(admin()).header(HttpHeaders.IF_MATCH, live))
+                .andExpect(status().isNoContent());
+        dispatcher.dispatchDue();
+        Received deleted = only(path);
+        assertThat((String) JsonPath.read(deleted.body(), "$.type")).isEqualTo("account.deleted");
+        Number version = JsonPath.read(deleted.body(), "$.data.version");
+        assertThat(version.longValue()).isEqualTo(Long.parseLong(live.replace("\"", "")) + 1);
+
         // Other clients cannot see it; administrators can.
         String otherId = "other-" + UUID.randomUUID();
         register(otherId, "Other");
@@ -246,9 +279,13 @@ class IntegrationsApiTests {
         dispatcher.dispatchDue();
         assertThat(received).hasSize(1); // not due yet
 
-        jdbc.sql("update webhook_deliveries set next_attempt_at = now() - interval '1 second' where id = ?::uuid")
+        jdbc.sql("""
+                update webhook_deliveries set next_attempt_at = now() - interval '1 second',
+                    created_at = now() - interval '40 days' where id = ?::uuid
+                """)
                 .param(delivery).update();
         dispatcher.dispatchDue();
+        dispatcher.purgeFinished();
         mvc.perform(get(webhook + "/deliveries/" + delivery).with(admin()))
                 .andExpect(jsonPath("$.summary.status").value("FAILED"))
                 .andExpect(jsonPath("$.attempts[*].statusCode", contains(503, 410)));
@@ -259,13 +296,20 @@ class IntegrationsApiTests {
                 .andExpect(jsonPath("$.rule").value("webhook-inactive"));
 
         // Switched back on, a redelivery gets through.
+        jdbc.sql("update webhook_deliveries set finished_at = now() - interval '31 days' where id = ?::uuid")
+                .param(delivery).update();
         patch(admin(), webhook, "{\"active\":true}").andExpect(status().isOk())
                 .andExpect(jsonPath("$.disabledReason").value(nullValue()));
         mvc.perform(post(webhook + "/deliveries/" + delivery + "/redeliveries").with(admin())).andExpect(status().isOk());
+        dispatcher.purgeFinished();
         dispatcher.dispatchDue();
+        dispatcher.purgeFinished();
         mvc.perform(get(webhook + "/deliveries/" + delivery).with(admin()))
                 .andExpect(jsonPath("$.summary.status").value("DELIVERED"))
                 .andExpect(jsonPath("$.summary.attempts").value(3));
+        jdbc.sql("update webhook_deliveries set finished_at = now() - interval '31 days' where id = ?::uuid")
+                .param(delivery).update();
+        assertThat(dispatcher.purgeFinished()).isEqualTo(1);
     }
 
     @Test

@@ -28,6 +28,7 @@ class JdbcWebhookOutbox implements WebhookOutbox {
                         join integration_clients c on c.id = s.client_id and c.active
                         where s.active
                         order by s.id
+                        for key share of s
                         """)
                 .param("type", type.wireName())
                 .query(UUID.class)

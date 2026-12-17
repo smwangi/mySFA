@@ -80,8 +80,9 @@ A new `integrations` module.
   - A delivery can be sent again by hand. It keeps the same `webhook-id`, so receivers can drop
     repeats.
   - Delivery is **at least once**, and order is not guaranteed. Receivers should compare
-    `data.version`, or re-read `href`.
-- **Retention.** Finished deliveries and their attempts are deleted after 30 days.
+    `data.version`, or re-read `href`. Deletions use the last live version plus one.
+- **Retention.** Deliveries and their attempts are deleted 30 days after the latest completion
+  (success or final failure).
 - **Server-side request forgery.** mySFA posts from inside its own network, so receiver URLs
   must not lead back into it:
   - URLs must be https, with no user info and no fragment.

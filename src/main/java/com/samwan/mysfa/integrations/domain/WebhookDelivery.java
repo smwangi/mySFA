@@ -56,6 +56,9 @@ public class WebhookDelivery implements Persistable<UUID> {
     @Column(name = "delivered_at")
     private Instant deliveredAt;
 
+    @Column(name = "finished_at")
+    private Instant finishedAt;
+
     @Column(name = "last_error", length = ERROR_MAX)
     private String lastError;
 
@@ -88,6 +91,7 @@ public class WebhookDelivery implements Persistable<UUID> {
         cycleAttempts++;
         status = DeliveryStatus.DELIVERED;
         deliveredAt = at;
+        finishedAt = at;
         nextAttemptAt = null;
         lastError = null;
     }
@@ -105,6 +109,7 @@ public class WebhookDelivery implements Persistable<UUID> {
         lastError = Text.clip(error, ERROR_MAX);
         if (permanent || cycleAttempts >= maxAttempts) {
             status = DeliveryStatus.FAILED;
+            finishedAt = at;
             nextAttemptAt = null;
         } else {
             Duration wait = backoff.multipliedBy(1L << (2 * Math.min(cycleAttempts - 1, 15)));
@@ -121,6 +126,7 @@ public class WebhookDelivery implements Persistable<UUID> {
         cycleAttempts = 0;
         nextAttemptAt = now;
         deliveredAt = null;
+        finishedAt = null;
     }
 
     private void requirePending() {

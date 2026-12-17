@@ -47,8 +47,9 @@ class WebhookEvents {
 
     @EventListener
     void on(AggregateChanged e) {
+        long version = e.change() == AggregateChanged.Change.DELETED ? e.version() + 1 : e.version();
         WebhookEventType.forChange(e.type(), e.change())
-                .ifPresent(type -> publish(type, payloads.change(e.id(), e.version(), href(e.type(), e.id()))));
+                .ifPresent(type -> publish(type, payloads.change(e.id(), version, href(e.type(), e.id()))));
     }
 
     @EventListener

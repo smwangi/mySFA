@@ -29,8 +29,8 @@ public interface WebhookDeliveryRepository extends Repository<WebhookDelivery, U
             """, nativeQuery = true)
     Optional<WebhookDelivery> claimNextDue(Instant now);
 
-    /** Forgets finished deliveries (and their attempts) created before {@code before}. */
+    /** Forgets deliveries (and their attempts) last finished before {@code before}. */
     @Modifying
-    @Query(value = "delete from webhook_deliveries where status <> 'PENDING' and created_at < :before", nativeQuery = true)
+    @Query(value = "delete from webhook_deliveries where finished_at < :before", nativeQuery = true)
     int deleteFinishedBefore(Instant before);
 }
