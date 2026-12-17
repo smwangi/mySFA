@@ -78,7 +78,7 @@ class WebhookUrlPolicy {
         try {
             for (InetAddress address : InetAddress.getAllByName(stripBrackets(url.getHost()))) {
                 if (isInternal(address)) {
-                    return "Refused: " + url.getHost() + " resolves to an internal address (" + address.getHostAddress() + ")";
+                    return "Refused: receiver resolves to an internal address";
                 }
             }
             return null;

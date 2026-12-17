@@ -286,6 +286,10 @@ class IntegrationsApiTests {
                 .andReturn().getResponse().getContentAsString();
         String newSecret = JsonPath.read(rotated, "$.secret");
         assertThat(newSecret).isNotEqualTo(oldSecret);
+        String current = mvc.perform(get(webhook).with(admin())).andReturn().getResponse().getHeader(HttpHeaders.ETAG);
+        mvc.perform(post(webhook + "/secret-rotations").with(machine(clientId)).header(HttpHeaders.IF_MATCH, current))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.rule").value("secret-rotation-in-progress"));
 
         mvc.perform(post(webhook + "/pings").with(machine(clientId))).andExpect(status().isAccepted());
         dispatcher.dispatchDue();
@@ -322,6 +326,10 @@ class IntegrationsApiTests {
      */
     private void assertRefused(String clientId, String why) {
         assertThatThrownBy(() -> mvc.perform(get("/api/v1/accounts").with(machine(clientId))))
+                .isInstanceOf(DisabledException.class).hasMessageContaining(why);
+        RequestPostProcessor mixed = jwt().jwt(t -> t.claim("azp", clientId).claim("roles", "SALES_REP INTEGRATION"))
+                .authorities(authorities);
+        assertThatThrownBy(() -> mvc.perform(get("/api/v1/accounts").with(mixed)))
                 .isInstanceOf(DisabledException.class).hasMessageContaining(why);
     }
 

@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -28,7 +29,7 @@ class RegisteredClientsOnly implements AuthorityContributor {
     private final ClientAccessCache cache;
     private final TransactionTemplate tx;
     private final Clock clock;
-    private final String rolesClaim;
+    private final JwtGrantedAuthoritiesConverter roles = new JwtGrantedAuthoritiesConverter();
 
     RegisteredClientsOnly(IntegrationClientRepository clients, ClientAccessCache cache, TransactionTemplate tx, Clock clock,
             @Value("${spring.security.oauth2.resourceserver.jwt.authorities-claim-name:roles}") String rolesClaim) {
@@ -36,13 +37,13 @@ class RegisteredClientsOnly implements AuthorityContributor {
         this.cache = cache;
         this.tx = tx;
         this.clock = clock;
-        this.rolesClaim = rolesClaim;
+        roles.setAuthoritiesClaimName(rolesClaim);
+        roles.setAuthorityPrefix("");
     }
 
     @Override
     public Collection<? extends GrantedAuthority> authoritiesFor(Jwt jwt) {
-        List<String> roles = jwt.getClaimAsStringList(rolesClaim);
-        if (roles == null || !roles.contains(Roles.INTEGRATION)) {
+        if (roles.convert(jwt).stream().noneMatch(role -> Roles.INTEGRATION.equals(role.getAuthority()))) {
             return List.of();
         }
         String clientId = CurrentCaller.clientIdOf(jwt);

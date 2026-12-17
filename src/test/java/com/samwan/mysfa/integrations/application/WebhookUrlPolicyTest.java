@@ -42,7 +42,8 @@ class WebhookUrlPolicyTest {
 
     @Test
     void refusesAtSendTimeWhenANameResolvesInternally() throws Exception {
-        assertThat(strict.refusal(URI.create("https://localhost/hook"))).contains("internal address");
+        assertThat(strict.refusal(URI.create("https://localhost/hook")))
+                .isEqualTo("Refused: receiver resolves to an internal address");
         assertThat(WebhookUrlPolicy.isInternal(InetAddress.getByName("8.8.8.8"))).isFalse();
         assertThat(WebhookUrlPolicy.isInternal(InetAddress.getByName("2001:4860:4860::8888"))).isFalse();
     }

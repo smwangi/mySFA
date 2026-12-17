@@ -104,6 +104,10 @@ public class WebhookSubscription extends AggregateRoot {
 
     /** A new secret signs from now on; the old one also signs until {@code now + overlap}. */
     public void rotateSecret(String newSecret, Instant now, Duration overlap) {
+        if (previousSecretExpiresAt != null && now.isBefore(previousSecretExpiresAt)) {
+            throw new BusinessRuleViolation("secret-rotation-in-progress",
+                    "The previous secret still signs deliveries until " + previousSecretExpiresAt + ".");
+        }
         if (overlap.isPositive()) {
             previousSecret = secret;
             previousSecretExpiresAt = now.plus(overlap);
