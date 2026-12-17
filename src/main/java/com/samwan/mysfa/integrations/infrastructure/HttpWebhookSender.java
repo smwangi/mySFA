@@ -11,6 +11,10 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import org.springframework.stereotype.Component;
 
 /** Posts deliveries with the JDK HTTP client: no redirects, bounded time, only the start of the answer is read. */
@@ -39,17 +43,31 @@ class HttpWebhookSender implements WebhookSender {
         long start = System.nanoTime();
         try {
             HttpResponse<InputStream> response = client.send(request.build(), HttpResponse.BodyHandlers.ofInputStream());
-            String text;
-            try (InputStream in = response.body()) {
-                text = new String(in.readNBytes(RESPONSE_BYTES), StandardCharsets.UTF_8);
-            }
-            return new Result(response.statusCode(), text.isEmpty() ? null : text, millisSince(start));
+            return new Result(response.statusCode(), readPreview(response.body(), start), millisSince(start));
         } catch (IOException e) {
             return new Result(null, e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage()),
                     millisSince(start));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return new Result(null, "Interrupted", millisSince(start));
+        }
+    }
+
+    private String readPreview(InputStream in, long start) {
+        FutureTask<byte[]> read = new FutureTask<>(() -> in.readNBytes(RESPONSE_BYTES));
+        try (in) {
+            Thread.startVirtualThread(read);
+            long remaining = responseTimeout.toNanos() - (System.nanoTime() - start);
+            byte[] bytes = read.get(remaining, TimeUnit.NANOSECONDS);
+            return bytes.length == 0 ? null : new String(bytes, StandardCharsets.UTF_8);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return null;
+        } catch (IOException | ExecutionException | TimeoutException e) {
+            // The status already determines delivery; the log preview is optional.
+            return null;
+        } finally {
+            read.cancel(true);
         }
     }
 

@@ -83,7 +83,7 @@ class IntegrationsApiTests {
             received.add(new Received(path, headers, new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8)));
             Deque<Integer> queued = answers.get(path);
             Integer status = queued == null ? null : queued.poll();
-            byte[] answer = "thanks".getBytes(StandardCharsets.UTF_8);
+            byte[] answer = "tha\0nks".getBytes(StandardCharsets.UTF_8);
             exchange.sendResponseHeaders(status == null ? 200 : status, answer.length);
             exchange.getResponseBody().write(answer);
             exchange.close();

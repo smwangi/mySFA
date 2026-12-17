@@ -51,7 +51,7 @@ public class WebhookDeliveryAttempt implements Persistable<UUID> {
         this.succeeded = succeeded;
         this.statusCode = statusCode;
         this.durationMs = (int) Math.min(Integer.MAX_VALUE, Math.max(0, durationMs));
-        this.response = Text.clip(response, RESPONSE_MAX);
+        this.response = response == null ? null : Text.clip(response.replace("\0", ""), RESPONSE_MAX);
     }
 
     @Override
