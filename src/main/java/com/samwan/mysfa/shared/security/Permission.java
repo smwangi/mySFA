@@ -19,7 +19,8 @@ public enum Permission {
     TARGETS_MANAGE("Set sales targets (quotas)"),
     FIELDWORK_ACCESS_ALL("See and change every visit, whoever leads it"),
     AUDIT_READ("Read the audit log"),
-    NOTIFICATIONS_MANAGE("See outgoing email and its delivery attempts, and retry failed messages");
+    NOTIFICATIONS_MANAGE("See outgoing email and its delivery attempts, and retry failed messages"),
+    INTEGRATIONS_MANAGE("Register machine clients and manage every client's webhooks");
 
     public static final String AUTHORITY_PREFIX = "PERM_";
 
